@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AEA2 · RA2 · DDL — MP0484 Bases de dades</title>
+  <title>AEA2 · RA2 · DDL: crear taules i restriccions — MP0484 Bases de dades</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -144,18 +144,18 @@
   <div class="breadcrumb">
     <a href="index.html">MP0484 Bases de dades</a><span>›</span>
     <a href="index.html#aea2">AEA2 — DDL, DML i DCL</a><span>›</span>
-    DDL
+    DDL — Taules i restriccions
   </div>
 
   <header class="page-header">
     <div class="meta-row">
       <span class="badge b-course">DAW · MP0484 Bases de dades</span>
-      <span class="badge b-ra">AEA2 · RA2 · Part 1/3</span>
+      <span class="badge b-ra">AEA2 · RA2 · Part 1/4</span>
       <span class="badge b-act">8 hores</span>
       <span class="badge b-new">DDL</span>
     </div>
-    <h1 class="page-title">DDL — Definició de dades</h1>
-    <p class="page-sub">Crear i modificar l'estructura de la base de dades: tipus de dades, taules, restriccions, vistes i seqüències.</p>
+    <h1 class="page-title">DDL — Crear taules i restriccions</h1>
+    <p class="page-sub">Crear, modificar, protegir i eliminar taules: tipus de dades, restriccions a nivell de columna i de taula, CTAS, mode <strong>READ ONLY</strong> i <strong>DROP TABLE</strong>.</p>
     <div class="obj-box">
       <div class="obj-icon">🎯</div>
       <div>
@@ -166,7 +166,6 @@
           <strong>2.3</strong> Seleccionar tipus de dades ·
           <strong>2.4</strong> Definir claus primàries ·
           <strong>2.5</strong> Implantar restriccions ·
-          <strong>2.6</strong> Crear vistes ·
           <strong>2.8</strong> Usar DDL
         </div>
       </div>
@@ -213,20 +212,37 @@
         </tbody>
       </table>
     </div>
-    <div class="demo"><div class="demo-label">Exemple 3 · ALTER TABLE: afegir, modificar i eliminar</div><pre class="sql-out" id="d2"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>ALTER TABLE ADD</code> afegeix nous elements.<br><code>ALTER TABLE MODIFY</code> canvia el tipus o les propietats d'una columna existent.<br><code>ALTER TABLE DROP COLUMN</code> elimina una columna (irreversible).<br><code>DROP TABLE nom PURGE</code> elimina la taula sense passar per la paperera de reciclatge d'Oracle. Si altres taules hi fan referència amb una FK, cal afegir <code>CASCADE CONSTRAINTS</code>; si no, Oracle dona l'error ORA-02449.</div></div></div>
+    <div class="demo"><div class="demo-label">Exemple 3 · ALTER TABLE: afegir, modificar i eliminar</div><pre class="sql-out" id="d2"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>ALTER TABLE ADD</code> afegeix nous elements.<br><code>ALTER TABLE MODIFY</code> canvia el tipus o les propietats d'una columna existent.<br><code>ALTER TABLE DROP COLUMN</code> elimina una columna (irreversible).<br><code>ALTER TABLE ... RENAME TO</code> canvia el nom de la taula; les restriccions i les FK que hi apunten es mantenen.</div></div></div>
     <div class="demo"><div class="demo-label">Exemple 4 · CREATE TABLE AS SELECT (CTAS)</div><pre class="sql-out" id="d3"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>CREATE TABLE ... AS SELECT</code> crea una nova taula a partir del resultat d'una consulta. Copia les dades i l'estructura de columnes però <strong>no</strong> copia les restriccions (PRIMARY KEY, FOREIGN KEY, etc.). Molt útil per crear còpies de seguretat o taules temporals.</div></div></div>
   </section>
 
-  <!-- SECCIÓ 3: VISTES I SEQÜÈNCIES -->
+  <!-- SECCIÓ 3: ESTAT I ELIMINACIÓ -->
   <section class="section">
-    <div class="sec-head"><span class="sec-num">3</span><div><h2 class="sec-title">Vistes, seqüències i índexos</h2><p class="sec-sub">Criteri 2.6 · 2.8 — Objectes addicionals de l'esquema</p></div></div>
-    <p class="lead">A més de les taules, Oracle permet crear altres objectes d'esquema: les <strong>vistes</strong> simplifiquen l'accés a dades complexes, les <strong>seqüències</strong> generen valors únics automàtics i els <strong>índexos</strong> acceleren les consultes.</p>
-    <div class="demo"><div class="demo-label">Exemple 5 · Crear i usar vistes</div><pre class="sql-out" id="d4"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Una vista és una consulta emmagatzemada que s'usa com si fos una taula. <strong>No</strong> emmagatzema dades, sinó la definició de la consulta. <code>CREATE OR REPLACE</code> actualitza la vista si ja existeix. <code>WITH CHECK OPTION</code> impedeix modificar files que quedarien fora de la vista. <code>WITH READ ONLY</code> impedeix qualsevol DML a través de la vista.</div></div></div>
-    <div class="demo"><div class="demo-label">Exemple 6 · Seqüències per generar IDs únics</div><pre class="sql-out" id="d5"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>NEXTVAL</code> retorna el proper valor de la seqüència i l'incrementa (irreversible). <code>CURRVAL</code> retorna el darrer valor obtingut per la sessió actual. En Oracle 12c+ es pot usar la sintaxi <code>columna NUMBER GENERATED ALWAYS AS IDENTITY</code>.</div></div></div>
+    <div class="sec-head"><span class="sec-num">3</span><div><h2 class="sec-title">Canviar l'estat i eliminar taules</h2><p class="sec-sub">Criteri 2.8 — ALTER TABLE READ ONLY / READ WRITE, DROP TABLE, paperera de reciclatge</p></div></div>
+    <p class="lead">A partir d'Oracle 11g, una taula es pot posar en mode <strong>només lectura</strong> per protegir-ne les dades durant un temps (per exemple, mentre es fa un tancament de mes o una migració) sense haver de retirar privilegis. Quan una taula ja no es necessita, s'elimina amb <code>DROP TABLE</code>.</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Sentència</th><th>Què fa</th></tr></thead>
+        <tbody>
+          <tr><td>ALTER TABLE t READ ONLY</td><td class="desc">Bloqueja <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> i <code>TRUNCATE</code>: donen l'error <strong>ORA-12081</strong>. Les consultes <code>SELECT</code> continuen funcionant.</td></tr>
+          <tr><td>ALTER TABLE t READ WRITE</td><td class="desc">Torna la taula a l'estat normal de lectura i escriptura.</td></tr>
+          <tr><td>DROP TABLE t</td><td class="desc">Elimina l'estructura, les dades, els índexs i les restriccions. És DDL: fa <code>COMMIT</code> implícit i no es pot desfer amb <code>ROLLBACK</code>. La taula va a la <strong>paperera de reciclatge</strong>. Es pot eliminar encara que estigui en mode <code>READ ONLY</code>.</td></tr>
+          <tr><td>FLASHBACK TABLE t TO BEFORE DROP</td><td class="desc">Recupera de la paperera una taula eliminada.</td></tr>
+          <tr><td>DROP TABLE t PURGE</td><td class="desc">Elimina la taula definitivament, sense passar per la paperera.</td></tr>
+          <tr><td>DROP TABLE t CASCADE CONSTRAINTS</td><td class="desc">Necessari si altres taules hi fan referència amb una FK; elimina aquestes FK. Sense l'opció, Oracle dona l'error <strong>ORA-02449</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="demo"><div class="demo-label">Exemple 5 · READ ONLY, READ WRITE i DROP TABLE</div><pre class="sql-out" id="d6"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Mentre la taula és <code>READ ONLY</code>, l'<code>UPDATE</code> falla amb ORA-12081 però el <code>SELECT</code> funciona. Amb <code>READ WRITE</code> el mateix <code>UPDATE</code> ja s'executa. Després de <code>DROP TABLE</code>, la taula apareix a <code>USER_RECYCLEBIN</code> i es pot recuperar amb <code>FLASHBACK TABLE</code>; amb <code>PURGE</code> ja no.</div></div></div>
+    <div class="ibox blue"><div class="ibox-label">DELETE, TRUNCATE i DROP</div><div class="ibox-text">
+      <code>DELETE</code> (DML) esborra files i es pot desfer amb <code>ROLLBACK</code>.<br>
+      <code>TRUNCATE TABLE</code> (DDL) buida totes les files, però manté l'estructura; no es pot desfer.<br>
+      <code>DROP TABLE</code> (DDL) elimina les files <strong>i</strong> l'estructura de la taula.
+    </div></div>
   </section>
 
   <!-- EXERCICIS -->
-  <div class="ex-block-head"><h2 class="ex-block-title">Exercicis — DDL</h2><p class="ex-block-sub">Criteris 2.1–2.6 · 2.8</p></div>
+  <div class="ex-block-head"><h2 class="ex-block-title">Exercicis — Taules i restriccions</h2><p class="ex-block-sub">Criteris 2.1–2.5 · 2.8</p></div>
   <div class="ex-block-body">
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">1</div><div><div class="ex-name">Tipus de dades i restriccions</div><div class="ex-level">Nivell bàsic · criteris 2.3 i 2.5</div></div></div>
@@ -239,7 +255,7 @@
       <div id="ex2-cont"></div>
     </div>
     <div class="exercise">
-      <div class="ex-head"><div class="ex-num">3</div><div><div class="ex-name">Crea l'estructura de la taula</div><div class="ex-level">Nivell avançat · criteris 2.2, 2.4, 2.5, 2.6</div></div></div>
+      <div class="ex-head"><div class="ex-num">3</div><div><div class="ex-name">Crea l'estructura de la taula</div><div class="ex-level">Nivell avançat · criteris 2.2, 2.4, 2.5</div></div></div>
       <p class="ex-intro">Escriu el DDL per a cada enunciat i comprova amb la solució.</p>
       <div id="ex3-cont"></div>
     </div>
@@ -304,84 +320,9 @@ Error SQL: ORA-12081: update operation not allowed on table "HR"."EMPLOYEES2"
     </div>
   </div>
 
-  <!-- EXERCICIS — CREACIÓ D'ALTRES OBJECTES D'ESQUEMA -->
-  <div class="ex-block-head" id="ex-objectes"><h2 class="ex-block-title">Exercicis — Creació d'altres objectes d'esquema</h2><p class="ex-block-sub">Vistes, seqüències, índexs i sinònims · criteris 2.6, 2.8</p></div>
-  <div class="ex-block-body">
-    <p class="lead">La <strong>part 1</strong> ofereix diversos exercicis de creació, ús i eliminació de vistes: completeu les preguntes de l'1 a la 6. La <strong>part 2</strong> ofereix diversos exercicis de creació i ús d'una seqüència, un índex i un sinònim: completeu les preguntes de la 7 a la 10.</p>
-    <div class="subhead">Part 1 · Vistes</div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">1</div><div><div class="ex-name">Exercici 1</div></div></div>
-      <div class="ex-enunciat"><p>El personal del departament de recursos humans vol ocultar algunes de les dades de la taula <code>EMPLOYEES</code>. Creeu una vista anomenada <code>EMPLOYEES_VU</code> basada en els números i els cognoms dels empleats i en els números de departament de la taula <code>EMPLOYEES</code>. La capçalera del nom de l'empleat ha de ser <code>EMPLOYEE</code>.</p></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">2</div><div><div class="ex-name">Exercici 2</div></div></div>
-      <div class="ex-enunciat"><p>Confirmeu que la vista funciona. Visualitzeu el contingut de la vista <code>EMPLOYEES_VU</code>.</p><pre class="pre-out">  EMPLOYEE_ID  EMPLOYEE  DEPARTMENT_ID
-  -----------  --------  -------------
-1         100  King                 90
-2         101  Kochhar              90
-3         102  De Haan              90
-4         103  Hunold               60
-5         104  Ernst                60
-...</pre></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">3</div><div><div class="ex-name">Exercici 3</div></div></div>
-      <div class="ex-enunciat"><p>Amb la vista <code>EMPLOYEES_VU</code>, escriviu una consulta per al departament de recursos humans que mostri tots els noms d'empleats i els números de departament.</p><pre class="pre-out">  EMPLOYEE  DEPARTMENT_ID
-  --------  -------------
-1 King                 90
-2 Kochhar              90
-3 De Haan              90
-4 Hunold               60
-5 Ernst                60
-...</pre></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">4</div><div><div class="ex-name">Exercici 4</div></div></div>
-      <div class="ex-enunciat"><p>El departament 50 necessita accés a les dades dels seus empleats. Creeu una vista anomenada <code>DEPT50</code> que contingui els números i els cognoms dels empleats i els números de departament de tots els empleats del departament 50. Us han demanat que etiqueteu les columnes de la vista com a <code>EMPNO</code>, <code>EMPLOYEE</code> i <code>DEPTNO</code>.</p><p>Per motius de seguretat, no permeteu reassignar un empleat a un altre departament a través de la vista.</p></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">5</div><div><div class="ex-name">Exercici 5</div></div></div>
-      <div class="ex-enunciat"><p>Visualitzeu l'estructura i el contingut de la vista <code>DEPT50</code>.</p><pre class="pre-out">DESCRIBE dept50
-
-Nombre   Nulo     Tipo
--------- -------- ------------
-EMPNO    NOT NULL NUMBER(6)
-EMPLOYEE NOT NULL VARCHAR2(25)
-DEPTNO            NUMBER(4)</pre><pre class="pre-out">  EMPNO  EMPLOYEE  DEPTNO
-  -----  --------  ------
-1   120  Weiss         50
-2   121  Fripp         50
-3   122  Kaufling      50
-4   123  Vollman       50
-5   124  Mourgos       50
-...</pre></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">6</div><div><div class="ex-name">Exercici 6</div></div></div>
-      <div class="ex-enunciat"><p>Proveu la vista. Intenteu reassignar Matos al departament 80.</p></div>
-    </div>
-    <div class="subhead">Part 2 · Seqüències, índexs i sinònims</div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">7</div><div><div class="ex-name">Exercici 7</div></div></div>
-      <div class="ex-enunciat"><p>Necessiteu una seqüència que es pugui utilitzar amb la columna de clau primària de la taula <code>DEPT</code>. La seqüència ha de començar en 280 i tenir un valor màxim de 1.000. Apliqueu increments de 10 a la seqüència. Anomeneu la seqüència <code>DEPT_ID_SEQ</code>.</p></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">8</div><div><div class="ex-name">Exercici 8</div></div></div>
-      <div class="ex-enunciat"><p>Per provar la seqüència, escriviu un script per inserir dues files a la taula <code>DEPT</code>. Anomeneu l'script <code>lab_11_08.sql</code>. Assegureu-vos d'utilitzar la seqüència que heu creat per a la columna <code>ID</code>. Afegiu dos departaments: Education i Administration. Confirmeu les addicions. Executeu les ordres de l'script.</p></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">9</div><div><div class="ex-name">Exercici 9</div></div></div>
-      <div class="ex-enunciat"><p>Creeu un índex no únic a la columna <code>NAME</code> de la taula <code>DEPT</code>.</p></div>
-    </div>
-    <div class="exercise">
-      <div class="ex-head"><div class="ex-num">10</div><div><div class="ex-name">Exercici 10</div></div></div>
-      <div class="ex-enunciat"><p>Creeu un sinònim per a la taula <code>EMPLOYEES</code>. Anomeneu-lo <code>EMP2</code>.</p></div>
-    </div>
-  </div>
-
   <nav class="doc-nav">
     <a class="back" href="index.html">← Índex del mòdul</a>
-    <a href="AEA2_RA4_DML.html">DML →</a>
+    <a href="AEA2_RA2_DDL_objectes.html">Vistes, seqüències i índexos →</a>
   </nav>
 </div>
 
@@ -406,7 +347,7 @@ function colorCode(t){
   t=escSQL(t);
   t=t.replace(/('[^']*')/g,'<span class="str">$1</span>');
   t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
-  t=t.replace(/\b(SELECT|FROM|WHERE|AND|OR|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|SEQUENCE|CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES|NOT\s+NULL|UNIQUE|CHECK|DEFAULT|ADD|MODIFY|RENAME|PURGE|OR\s+REPLACE|READ\s+ONLY|CHECK\s+OPTION|CASCADE|NEXTVAL|CURRVAL|INCREMENT\s+BY|START\s+WITH|MAXVALUE|NOCACHE|NOCYCLE|AS|ON\s+DELETE|SET\s+NULL|WITH)\b/gi,'<span class="kw">$1</span>');
+  t=t.replace(/\b(SELECT|FROM|WHERE|AND|OR|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|SEQUENCE|CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES|NOT\s+NULL|UNIQUE|CHECK|DEFAULT|ADD|MODIFY|RENAME|PURGE|OR\s+REPLACE|READ\s+ONLY|CHECK\s+OPTION|CASCADE|NEXTVAL|CURRVAL|INCREMENT\s+BY|START\s+WITH|MAXVALUE|NOCACHE|NOCYCLE|AS|ON\s+DELETE|SET\s+NULL|WITH|READ\s+WRITE|FLASHBACK|UPDATE|SET|TO\s+BEFORE)\b/gi,'<span class="kw">$1</span>');
   t=t.replace(/\b(NUMBER|VARCHAR2|CHAR|DATE|TIMESTAMP|CLOB|BLOB|SYSDATE|TO_DATE|COUNT|AVG|ROUND|LEFT\s+JOIN|JOIN)\b/gi,'<span class="fn">$1</span>');
   return t;
 }
@@ -472,12 +413,9 @@ ALTER TABLE productes DISABLE CONSTRAINT ck_prod_stock;
 -- Eliminar una columna
 ALTER TABLE productes DROP COLUMN descripcio;
 
--- Reanomenar la taula
+-- Reanomenar la taula (i tornar al nom original)
 ALTER TABLE productes RENAME TO articles;
-
--- Eliminar la taula completament (irreversible)
--- CASCADE CONSTRAINTS: elimina també la FK de linies_comanda que hi apunta
-DROP TABLE articles CASCADE CONSTRAINTS PURGE;`,
+ALTER TABLE articles RENAME TO productes;`,
 d3:`-- Crear còpia de la taula d'empleats del dept 90
 CREATE TABLE emp_directius AS
     SELECT employee_id, last_name, salary, hire_date
@@ -488,44 +426,30 @@ CREATE TABLE emp_directius AS
 -- Cal afegir la PK manualment si es necessita:
 ALTER TABLE emp_directius
     ADD CONSTRAINT pk_emp_dir PRIMARY KEY (employee_id);`,
-d4:`-- Vista simple: empleats del departament de vendes
-CREATE OR REPLACE VIEW v_vendes AS
-    SELECT e.employee_id, e.last_name, e.salary,
-           e.commission_pct, d.department_name
-    FROM   employees e
-           JOIN departments d ON e.department_id = d.department_id
-    WHERE  d.department_name = 'Sales'
-    WITH CHECK OPTION CONSTRAINT ck_v_vendes;
+d6:`-- Taula creada amb CTAS a l'exemple anterior
+ALTER TABLE emp_directius READ ONLY;
 
--- Consultar la vista com si fos una taula
-SELECT * FROM v_vendes WHERE salary > 8000;
+-- Qualsevol DML falla
+UPDATE emp_directius SET salary = salary * 1.05;
+-- ORA-12081: update operation not allowed on table "HR"."EMP_DIRECTIUS"
 
--- Vista de resum (de solo lectura)
-CREATE OR REPLACE VIEW v_resum_dept AS
-    SELECT d.department_name,
-           COUNT(e.employee_id)    AS num_emp,
-           ROUND(AVG(e.salary), 2) AS avg_sal
-    FROM   departments d
-           LEFT JOIN employees e USING (department_id)
-    GROUP BY d.department_name
-    WITH READ ONLY;
+-- Les consultes funcionen amb normalitat
+SELECT last_name, salary FROM emp_directius;
 
--- Eliminar una vista
-DROP VIEW v_vendes;`,
-d5:`-- Crear una seqüència
-CREATE SEQUENCE seq_prod_id
-    START WITH 1000
-    INCREMENT BY 1
-    MAXVALUE 999999      -- prod_id és NUMBER(6)
-    NOCACHE
-    NOCYCLE;
+-- Tornar a l'estat de lectura/escriptura
+ALTER TABLE emp_directius READ WRITE;
+UPDATE emp_directius SET salary = salary * 1.05;
+-- 3 filas actualizadas.
 
--- Usar la seqüència a un INSERT
-INSERT INTO productes (prod_id, nom, preu, cat_id)
-VALUES (seq_prod_id.NEXTVAL, 'Teclat mecànic', 89.99, 10);
+-- Eliminar la taula: va a la paperera de reciclatge
+DROP TABLE emp_directius;
+SELECT object_name, original_name, droptime FROM user_recyclebin;
 
--- Veure el darrer valor generat (dins la mateixa sessió)
-SELECT seq_prod_id.CURRVAL FROM dual;`
+-- Recuperar-la de la paperera
+FLASHBACK TABLE emp_directius TO BEFORE DROP;
+
+-- Eliminar-la definitivament (no es pot recuperar)
+DROP TABLE emp_directius PURGE;`
 };
 Object.keys(SQLS).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=colorSQL(SQLS[id]); });
 
@@ -544,7 +468,6 @@ const E2=[
 ];
 const E3sol=[
   {ctx:'Crea una taula CLIENTS amb: id (PK, autonumèric amb seqüència), nom (NOT NULL, màx 100 car.), email (únic, NOT NULL), data_alta (per defecte avui), saldo NUMBER(10,2) (no negatiu).',code:`CREATE SEQUENCE seq_client_id START WITH 1 INCREMENT BY 1;\n\nCREATE TABLE clients (\n    client_id  NUMBER(8)     CONSTRAINT pk_clients PRIMARY KEY,\n    nom        VARCHAR2(100) CONSTRAINT nn_cli_nom NOT NULL,\n    email      VARCHAR2(200) CONSTRAINT nn_cli_email NOT NULL\n                              CONSTRAINT uq_cli_email UNIQUE,\n    data_alta  DATE          DEFAULT SYSDATE,\n    saldo      NUMBER(10,2)  DEFAULT 0\n                              CONSTRAINT ck_saldo CHECK (saldo >= 0)\n);`,note:'Criteri 2.2, 2.4, 2.5 — Combina PK, NOT NULL, UNIQUE, DEFAULT i CHECK en una sola taula.'},
-  {ctx:'Crea una vista V_CLIENTS_ACTIUS que mostri clients amb saldo > 0.',code:`CREATE OR REPLACE VIEW v_clients_actius AS\n    SELECT client_id, nom, email, saldo, data_alta\n    FROM   clients\n    WHERE  saldo > 0\n    WITH CHECK OPTION;`,note:'Criteri 2.6 — Vista amb WITH CHECK OPTION: impedeix modificar files que quedarien fora del filtre de la vista.'}
 ];
 function buildQI(data,contId,prefix){
   const c=document.getElementById(contId);

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEA2 · RA2 · DDL: vistes, seqüències i índexos — MP0484 Bases de dades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#f7f5f0; --card:#ffffff; --ink:#1c1917; --ink-2:#57534e; --ink-3:#a8a29e;
+      --border:#e7e5e4; --accent:#9a3412; --accent-mid:#c2410c; --accent-bg:#fff7ed; --accent-bdr:#fed7aa;
+      --blue:#1e40af; --blue-bg:#eff6ff; --blue-bdr:#bfdbfe;
+      --green:#166534; --green-bg:#f0fdf4; --green-bdr:#bbf7d0;
+      --red:#991b1b; --red-bg:#fef2f2; --red-bdr:#fecaca;
+      --yellow:#713f12; --yellow-bg:#fefce8; --yellow-bdr:#fef08a;
+      --code-bg:#1e293b; --code-text:#e2e8f0; --r:10px; --r-sm:6px;
+    }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; font-size:16px; }
+    .merce-top { height:5px; background:linear-gradient(90deg,#9a3412 0%,#c2410c 50%,#9a3412 100%); }
+    .site-head { background:var(--card); border-bottom:1px solid var(--border); padding:0 24px; }
+    .head-inner { max-width:860px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:56px; }
+    .brand { text-decoration:none; display:flex; flex-direction:column; }
+    .brand-mark { font-family:'DM Serif Display',serif; font-size:1.1rem; color:var(--ink); }
+    .brand-sub { font-size:11px; color:var(--ink-3); letter-spacing:.04em; }
+    .head-course { font-size:13px; color:var(--ink-2); }
+    .wrap { max-width:860px; margin:0 auto; padding:0 24px 80px; }
+    .breadcrumb { font-size:13px; color:var(--ink-3); padding:14px 0 0; }
+    .breadcrumb a { color:var(--ink-2); text-decoration:none; }
+    .breadcrumb a:hover { color:var(--accent); }
+    .breadcrumb span { margin:0 5px; }
+    .page-header { padding:40px 0 32px; border-bottom:1.5px solid var(--border); margin-bottom:48px; }
+    .meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .badge { font-size:11px; font-weight:600; padding:3px 11px; border-radius:20px; letter-spacing:.05em; text-transform:uppercase; }
+    .b-course { background:var(--ink); color:#fff; }
+    .b-ra { background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); }
+    .b-act { background:var(--accent-mid); color:#fff; }
+    .b-new { background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .page-title { font-family:'DM Serif Display',Georgia,serif; font-size:clamp(1.8rem,4vw,2.6rem); line-height:1.15; margin-bottom:10px; }
+    .page-sub { font-size:16px; color:var(--ink-2); margin-bottom:24px; }
+    .obj-box { display:flex; gap:14px; align-items:flex-start; background:var(--accent-bg); border:1px solid var(--accent-bdr); border-radius:var(--r); padding:18px 22px; margin-bottom:12px; }
+    .obj-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+    .obj-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-mid); margin-bottom:4px; }
+    .obj-text { font-size:14px; color:var(--ink-2); }
+    .section { margin-bottom:60px; }
+    .sec-head { display:flex; align-items:flex-start; gap:16px; margin-bottom:28px; }
+    .sec-num { font-family:'DM Serif Display',serif; font-size:3rem; color:var(--border); line-height:1; flex-shrink:0; user-select:none; }
+    .sec-title { font-family:'DM Serif Display',Georgia,serif; font-size:1.5rem; line-height:1.3; }
+    .sec-sub { font-size:13px; color:var(--ink-3); margin-top:3px; }
+    .lead { font-size:14px; color:var(--ink-2); margin-bottom:18px; line-height:1.6; }
+    .lead code, p code, li code, td code { font-family:'JetBrains Mono',monospace; font-size:12px; background:var(--accent-bg); padding:1px 6px; border-radius:3px; color:var(--accent); }
+    .ibox { border-radius:var(--r); padding:16px 20px; margin-bottom:20px; }
+    .ibox-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .ibox-text { font-size:14px; line-height:1.65; }
+    .ibox.blue { background:var(--blue-bg); border:1px solid var(--blue-bdr); }
+    .ibox.green { background:var(--green-bg); border:1px solid var(--green-bdr); }
+    .ibox.red { background:var(--red-bg); border:1px solid var(--red-bdr); }
+    .ibox.blue .ibox-label, .ibox.blue .ibox-text { color:var(--blue); }
+    .ibox.green .ibox-label, .ibox.green .ibox-text { color:var(--green); }
+    .ibox.red .ibox-label, .ibox.red .ibox-text { color:var(--red); }
+    .ibox code { background:#ffffffaa; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 6px; border-radius:3px; }
+    .demo { margin-bottom:24px; }
+    .demo-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-3); margin-bottom:8px; }
+    .sql-out { font-family:'JetBrains Mono',monospace; font-size:13px; background:var(--code-bg); color:var(--code-text); padding:16px 20px; border-radius:var(--r-sm); line-height:1.8; white-space:pre; margin:0; overflow-x:auto; }
+    .exp-box { background:var(--accent-bg); border:1px solid var(--accent-bdr); border-left:3px solid var(--accent-mid); border-radius:0 var(--r-sm) var(--r-sm) 0; padding:13px 16px; margin-top:10px; }
+    .exp-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent-mid); margin-bottom:5px; }
+    .exp-text { font-size:13px; color:var(--ink-2); line-height:1.6; }
+    .exp-text code { background:#fff; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 5px; border-radius:3px; }
+    .kw { color:#fbbf24; font-weight:500; }
+    .fn { color:#a78bfa; }
+    .str { color:#4ade80; }
+    .num { color:#f472b6; }
+    .cmt { color:#64748b; font-style:italic; }
+    .tbl-wrap { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; margin-bottom:20px; }
+    .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+    .tbl th { text-align:left; padding:9px 14px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); border-bottom:1.5px solid var(--border); background:#fafaf8; }
+    .tbl td { padding:9px 14px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:12px; vertical-align:top; }
+    .tbl td.desc { font-family:'DM Sans',sans-serif; font-size:13px; }
+    .tbl tr:last-child td { border-bottom:none; }
+    .ex-block-head { background:var(--ink); color:#fff; border-radius:var(--r) var(--r) 0 0; padding:22px 28px; margin-top:56px; }
+    .ex-block-title { font-family:'DM Serif Display',serif; font-size:1.5rem; margin-bottom:4px; }
+    .ex-block-sub { font-size:13px; color:#a8a29e; }
+    .ex-block-body { background:var(--card); border:1px solid var(--border); border-top:none; border-radius:0 0 var(--r) var(--r); padding:28px; }
+    .exercise { margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .exercise:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .ex-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+    .ex-num { min-width:30px; height:30px; background:var(--accent-mid); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; margin-top:2px; }
+    .ex-name { font-weight:600; font-size:15px; color:var(--ink); }
+    .ex-level { font-size:12px; color:var(--ink-3); margin-top:2px; }
+    .ex-intro { font-size:13px; color:var(--ink-2); margin-bottom:16px; }
+    .qi { padding:14px 16px; border-radius:var(--r-sm); border:1px solid var(--border); background:#fafaf9; margin-bottom:10px; }
+    .qi-text { font-size:14px; margin-bottom:10px; color:var(--ink); }
+    .qi-opts { display:flex; gap:8px; flex-wrap:wrap; }
+    .qi-btn { padding:6px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); background:#fff; cursor:pointer; font-size:13px; font-family:'DM Sans',sans-serif; color:var(--ink-2); transition:border-color .12s,background .12s; }
+    .qi-btn:hover:not(:disabled) { border-color:var(--ink); color:var(--ink); }
+    .qi-btn:disabled { cursor:default; }
+    .qi-btn.ok { background:var(--green-bg); border-color:var(--green-bdr); color:var(--green); }
+    .qi-btn.fail { background:var(--red-bg); border-color:var(--red-bdr); color:var(--red); }
+    .qi-fb { font-size:12px; margin-top:10px; padding:7px 11px; border-radius:var(--r-sm); display:none; }
+    .qi-fb.ok { display:block; background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .qi-fb.fail { display:block; background:var(--red-bg); color:var(--red); border:1px solid var(--red-bdr); }
+    .ri { border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; margin-bottom:12px; }
+    .ri-q { padding:14px 18px; background:#fafaf9; }
+    .ri-q-text { font-size:14px; color:var(--ink); margin-bottom:4px; }
+    .ri-btn { display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:6px 15px; border:1.5px solid var(--accent-bdr); border-radius:var(--r-sm); background:var(--accent-bg); color:var(--accent); cursor:pointer; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:600; transition:background .12s,color .12s,border-color .12s; }
+    .ri-btn:hover { background:var(--accent-mid); color:#fff; border-color:var(--accent-mid); }
+    .ri-ans { display:none; padding:16px 18px; background:var(--accent-bg); border-top:1px solid var(--accent-bdr); }
+    .ri-ans.show { display:block; }
+    .ri-ans-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin-bottom:8px; }
+    .ri-note { font-size:13px; color:var(--ink-2); margin-top:10px; line-height:1.55; }
+    .doc-nav { display:flex; justify-content:space-between; align-items:center; margin-top:56px; padding-top:24px; border-top:1px solid var(--border); gap:12px; }
+    .doc-nav a { display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600; color:var(--accent); text-decoration:none; padding:8px 16px; border:1.5px solid var(--accent-bdr); border-radius:var(--r-sm); background:var(--accent-bg); transition:background .12s; }
+    .doc-nav a:hover { background:var(--accent-mid); color:#fff; border-color:var(--accent-mid); }
+    .doc-nav .back { color:var(--ink-2); background:#fafaf9; border-color:var(--border); }
+    .doc-nav .back:hover { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .site-foot { border-top:1px solid var(--border); padding:20px 24px; }
+    .foot-inner { max-width:860px; margin:0 auto; display:flex; justify-content:space-between; font-size:12px; color:var(--ink-3); flex-wrap:wrap; gap:8px; }
+    /* EXERCICIS PER TEMES */
+    .ex-block-body .subhead { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent-mid); margin:28px 0 16px; padding-bottom:6px; border-bottom:1px dashed var(--accent-bdr); }
+    .ex-block-body .subhead:first-child { margin-top:0; }
+    .ex-block-body > .lead { margin-bottom:18px; }
+    .ex-enunciat { font-size:14px; color:var(--ink); line-height:1.6; }
+    .ex-enunciat p + p { margin-top:8px; }
+    .pre-out { font-family:'JetBrains Mono',monospace; font-size:12.5px; background:var(--code-bg); color:var(--code-text); padding:14px 18px; border-radius:var(--r-sm); line-height:1.65; white-space:pre; overflow-x:auto; margin:10px 0 4px; }
+    .inst-wrap { overflow-x:auto; margin:10px 0 4px; }
+    .inst { border-collapse:collapse; font-size:12.5px; }
+    .inst th, .inst td { border:1px solid var(--border); padding:5px 12px; text-align:left; font-family:'JetBrains Mono',monospace; }
+    .inst th { background:#fafaf8; font-family:'DM Sans',sans-serif; font-weight:600; color:var(--ink-2); }
+    .ibox.red { background:var(--red-bg); border:1px solid var(--red-bdr); }
+    .ibox.red .ibox-label, .ibox.red .ibox-text { color:var(--red); }
+  </style>
+</head>
+<body>
+<div class="merce-top"></div>
+<header class="site-head">
+  <div class="head-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">La Mercè</span><span class="brand-sub">Formació Professional</span></a>
+    <div class="head-course">MP0484 · Bases de dades · DAW</div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="breadcrumb">
+    <a href="index.html">MP0484 Bases de dades</a><span>›</span>
+    <a href="index.html#aea2">AEA2 — DDL, DML i DCL</a><span>›</span>
+    DDL — Vistes, seqüències i índexos
+  </div>
+
+  <header class="page-header">
+    <div class="meta-row">
+      <span class="badge b-course">DAW · MP0484 Bases de dades</span>
+      <span class="badge b-ra">AEA2 · RA2 · Part 2/4</span>
+      <span class="badge b-new">DDL</span>
+    </div>
+    <h1 class="page-title">DDL — Vistes, seqüències i índexos</h1>
+    <p class="page-sub">Altres objectes de l'esquema: vistes, seqüències, índexs i sinònims.</p>
+    <div class="obj-box">
+      <div class="obj-icon">🎯</div>
+      <div>
+        <div class="obj-label">Criteris RA2 — DDL</div>
+        <div class="obj-text">
+          <strong>2.6</strong> Crear vistes ·
+          <strong>2.8</strong> Usar DDL
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECCIÓ 1: VISTES -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">1</span><div><h2 class="sec-title">Vistes</h2><p class="sec-sub">Criteri 2.6 — CREATE VIEW, WITH CHECK OPTION, WITH READ ONLY</p></div></div>
+    <p class="lead">A més de les taules, Oracle permet crear altres objectes d'esquema: les <strong>vistes</strong> simplifiquen l'accés a dades complexes, les <strong>seqüències</strong> generen valors únics automàtics i els <strong>índexos</strong> acceleren les consultes.</p>
+    <div class="demo"><div class="demo-label">Exemple 6 · Crear i usar vistes</div><pre class="sql-out" id="d4"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Una vista és una consulta emmagatzemada que s'usa com si fos una taula. <strong>No</strong> emmagatzema dades, sinó la definició de la consulta. <code>CREATE OR REPLACE</code> actualitza la vista si ja existeix. <code>WITH CHECK OPTION</code> impedeix modificar files que quedarien fora de la vista. <code>WITH READ ONLY</code> impedeix qualsevol DML a través de la vista.</div></div></div>
+  </section>
+
+  <!-- SECCIÓ 2: SEQÜÈNCIES -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">2</span><div><h2 class="sec-title">Seqüències</h2><p class="sec-sub">Criteri 2.8 — CREATE SEQUENCE, NEXTVAL, CURRVAL</p></div></div>
+    <div class="demo"><div class="demo-label">Exemple 7 · Seqüències per generar IDs únics</div><pre class="sql-out" id="d5"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>NEXTVAL</code> retorna el proper valor de la seqüència i l'incrementa (irreversible). <code>CURRVAL</code> retorna el darrer valor obtingut per la sessió actual. En Oracle 12c+ es pot usar la sintaxi <code>columna NUMBER GENERATED ALWAYS AS IDENTITY</code>.</div></div></div>
+  </section>
+
+  <!-- SECCIÓ 3: ÍNDEXS I SINÒNIMS -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">3</span><div><h2 class="sec-title">Índexs i sinònims</h2><p class="sec-sub">Criteri 2.8 — CREATE INDEX, CREATE SYNONYM</p></div></div>
+    <p class="lead">Un <strong>índex</strong> és una estructura que Oracle manté al costat de la taula per trobar files sense haver de llegir-la sencera. Oracle crea automàticament un índex únic per a cada <code>PRIMARY KEY</code> i cada <code>UNIQUE</code>; la resta s'han de crear a mà. Un <strong>sinònim</strong> és un nom alternatiu per a un objecte (taula, vista, seqüència…).</p>
+    <div class="demo"><div class="demo-label">Exemple 8 · Índexs i sinònims</div><pre class="sql-out" id="d8"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Un índex <strong>no únic</strong> permet valors repetits i només serveix per accelerar consultes; no és una restricció. Convé crear-ne sobre columnes que s'usen sovint al <code>WHERE</code>, als <code>JOIN</code> (les FK) o a l'<code>ORDER BY</code>. A canvi, cada <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code> ha d'actualitzar també l'índex, per això no se n'han de crear sense necessitat. Un sinònim privat només el veu el seu propietari; <code>CREATE PUBLIC SYNONYM</code> el fa visible a tots els usuaris (cal el privilegi corresponent).</div></div></div>
+  </section>
+
+  <!-- EXERCICIS -->
+  <div class="ex-block-head"><h2 class="ex-block-title">Exercicis — Vistes</h2><p class="ex-block-sub">Criteri 2.6</p></div>
+  <div class="ex-block-body">
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">1</div><div><div class="ex-name">Crea la vista</div><div class="ex-level">Nivell avançat · criteri 2.6</div></div></div>
+      <p class="ex-intro">Escriu el DDL per a l'enunciat i comprova amb la solució.</p>
+      <div id="ex3-cont"></div>
+    </div>
+  </div>
+
+  <!-- EXERCICIS — CREACIÓ D'ALTRES OBJECTES D'ESQUEMA -->
+  <div class="ex-block-head" id="ex-objectes"><h2 class="ex-block-title">Exercicis — Creació d'altres objectes d'esquema</h2><p class="ex-block-sub">Vistes, seqüències, índexs i sinònims · criteris 2.6, 2.8</p></div>
+  <div class="ex-block-body">
+    <p class="lead">La <strong>part 1</strong> ofereix diversos exercicis de creació, ús i eliminació de vistes: completeu les preguntes de l'1 a la 6. La <strong>part 2</strong> ofereix diversos exercicis de creació i ús d'una seqüència, un índex i un sinònim: completeu les preguntes de la 7 a la 10.</p>
+    <div class="subhead">Part 1 · Vistes</div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">1</div><div><div class="ex-name">Exercici 1</div></div></div>
+      <div class="ex-enunciat"><p>El personal del departament de recursos humans vol ocultar algunes de les dades de la taula <code>EMPLOYEES</code>. Creeu una vista anomenada <code>EMPLOYEES_VU</code> basada en els números i els cognoms dels empleats i en els números de departament de la taula <code>EMPLOYEES</code>. La capçalera del nom de l'empleat ha de ser <code>EMPLOYEE</code>.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">2</div><div><div class="ex-name">Exercici 2</div></div></div>
+      <div class="ex-enunciat"><p>Confirmeu que la vista funciona. Visualitzeu el contingut de la vista <code>EMPLOYEES_VU</code>.</p><pre class="pre-out">  EMPLOYEE_ID  EMPLOYEE  DEPARTMENT_ID
+  -----------  --------  -------------
+1         100  King                 90
+2         101  Kochhar              90
+3         102  De Haan              90
+4         103  Hunold               60
+5         104  Ernst                60
+...</pre></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">3</div><div><div class="ex-name">Exercici 3</div></div></div>
+      <div class="ex-enunciat"><p>Amb la vista <code>EMPLOYEES_VU</code>, escriviu una consulta per al departament de recursos humans que mostri tots els noms d'empleats i els números de departament.</p><pre class="pre-out">  EMPLOYEE  DEPARTMENT_ID
+  --------  -------------
+1 King                 90
+2 Kochhar              90
+3 De Haan              90
+4 Hunold               60
+5 Ernst                60
+...</pre></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">4</div><div><div class="ex-name">Exercici 4</div></div></div>
+      <div class="ex-enunciat"><p>El departament 50 necessita accés a les dades dels seus empleats. Creeu una vista anomenada <code>DEPT50</code> que contingui els números i els cognoms dels empleats i els números de departament de tots els empleats del departament 50. Us han demanat que etiqueteu les columnes de la vista com a <code>EMPNO</code>, <code>EMPLOYEE</code> i <code>DEPTNO</code>.</p><p>Per motius de seguretat, no permeteu reassignar un empleat a un altre departament a través de la vista.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">5</div><div><div class="ex-name">Exercici 5</div></div></div>
+      <div class="ex-enunciat"><p>Visualitzeu l'estructura i el contingut de la vista <code>DEPT50</code>.</p><pre class="pre-out">DESCRIBE dept50
+
+Nombre   Nulo     Tipo
+-------- -------- ------------
+EMPNO    NOT NULL NUMBER(6)
+EMPLOYEE NOT NULL VARCHAR2(25)
+DEPTNO            NUMBER(4)</pre><pre class="pre-out">  EMPNO  EMPLOYEE  DEPTNO
+  -----  --------  ------
+1   120  Weiss         50
+2   121  Fripp         50
+3   122  Kaufling      50
+4   123  Vollman       50
+5   124  Mourgos       50
+...</pre></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">6</div><div><div class="ex-name">Exercici 6</div></div></div>
+      <div class="ex-enunciat"><p>Proveu la vista. Intenteu reassignar Matos al departament 80.</p></div>
+    </div>
+    <div class="subhead">Part 2 · Seqüències, índexs i sinònims</div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">7</div><div><div class="ex-name">Exercici 7</div></div></div>
+      <div class="ex-enunciat"><p>Necessiteu una seqüència que es pugui utilitzar amb la columna de clau primària de la taula <code>DEPT</code>. La seqüència ha de començar en 280 i tenir un valor màxim de 1.000. Apliqueu increments de 10 a la seqüència. Anomeneu la seqüència <code>DEPT_ID_SEQ</code>.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">8</div><div><div class="ex-name">Exercici 8</div></div></div>
+      <div class="ex-enunciat"><p>Per provar la seqüència, escriviu un script per inserir dues files a la taula <code>DEPT</code>. Anomeneu l'script <code>lab_11_08.sql</code>. Assegureu-vos d'utilitzar la seqüència que heu creat per a la columna <code>ID</code>. Afegiu dos departaments: Education i Administration. Confirmeu les addicions. Executeu les ordres de l'script.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">9</div><div><div class="ex-name">Exercici 9</div></div></div>
+      <div class="ex-enunciat"><p>Creeu un índex no únic a la columna <code>NAME</code> de la taula <code>DEPT</code>.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">10</div><div><div class="ex-name">Exercici 10</div></div></div>
+      <div class="ex-enunciat"><p>Creeu un sinònim per a la taula <code>EMPLOYEES</code>. Anomeneu-lo <code>EMP2</code>.</p></div>
+    </div>
+  </div>
+
+  <nav class="doc-nav">
+    <a class="back" href="AEA2_RA2_DDL.html">← Taules i restriccions</a>
+    <a href="AEA2_RA4_DML.html">DML →</a>
+  </nav>
+</div>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <span>Institut La Mercè · Formació Professional</span>
+    <span>Cicle DAW · MP0484 Bases de dades · Curs 2025–2026</span>
+  </div>
+</footer>
+
+<script>
+function colorSQL(t){
+  // Els comentaris (--) es pinten a part perquè no s'hi ressaltin paraules clau
+  return t.split('\n').map(function(line){
+    var i=line.indexOf('--');
+    var code=i<0?line:line.slice(0,i), cmt=i<0?'':line.slice(i);
+    return colorCode(code)+(cmt?'<span class="cmt">'+escSQL(cmt)+'</span>':'');
+  }).join('\n');
+}
+function escSQL(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function colorCode(t){
+  t=escSQL(t);
+  t=t.replace(/('[^']*')/g,'<span class="str">$1</span>');
+  t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
+  t=t.replace(/\b(SELECT|FROM|WHERE|AND|OR|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|SEQUENCE|CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES|NOT\s+NULL|UNIQUE|CHECK|DEFAULT|ADD|MODIFY|RENAME|PURGE|OR\s+REPLACE|READ\s+ONLY|CHECK\s+OPTION|CASCADE|NEXTVAL|CURRVAL|INCREMENT\s+BY|START\s+WITH|MAXVALUE|NOCACHE|NOCYCLE|AS|ON\s+DELETE|SET\s+NULL|WITH|SYNONYM|PUBLIC|INSERT|INTO|VALUES|ON)\b/gi,'<span class="kw">$1</span>');
+  t=t.replace(/\b(NUMBER|VARCHAR2|CHAR|DATE|TIMESTAMP|CLOB|BLOB|SYSDATE|TO_DATE|COUNT|AVG|ROUND|LEFT\s+JOIN|JOIN)\b/gi,'<span class="fn">$1</span>');
+  return t;
+}
+const SQLS={
+d4:`-- Vista simple: empleats del departament de vendes
+CREATE OR REPLACE VIEW v_vendes AS
+    SELECT e.employee_id, e.last_name, e.salary,
+           e.commission_pct, d.department_name
+    FROM   employees e
+           JOIN departments d ON e.department_id = d.department_id
+    WHERE  d.department_name = 'Sales'
+    WITH CHECK OPTION CONSTRAINT ck_v_vendes;
+
+-- Consultar la vista com si fos una taula
+SELECT * FROM v_vendes WHERE salary > 8000;
+
+-- Vista de resum (de solo lectura)
+CREATE OR REPLACE VIEW v_resum_dept AS
+    SELECT d.department_name,
+           COUNT(e.employee_id)    AS num_emp,
+           ROUND(AVG(e.salary), 2) AS avg_sal
+    FROM   departments d
+           LEFT JOIN employees e USING (department_id)
+    GROUP BY d.department_name
+    WITH READ ONLY;
+
+-- Eliminar una vista
+DROP VIEW v_vendes;`,
+d5:`-- Crear una seqüència
+CREATE SEQUENCE seq_prod_id
+    START WITH 1000
+    INCREMENT BY 1
+    MAXVALUE 999999      -- prod_id és NUMBER(6)
+    NOCACHE
+    NOCYCLE;
+
+-- Usar la seqüència a un INSERT
+INSERT INTO productes (prod_id, nom, preu, cat_id)
+VALUES (seq_prod_id.NEXTVAL, 'Teclat mecànic', 89.99, 10);
+
+-- Veure el darrer valor generat (dins la mateixa sessió)
+SELECT seq_prod_id.CURRVAL FROM dual;`
+,
+d8:`-- Índex no únic: accelera les cerques i ordenacions pel nom
+CREATE INDEX idx_prod_nom ON productes (nom);
+
+-- Índex sobre una FK (recomanat per als JOIN)
+CREATE INDEX idx_linia_prod ON linies_comanda (prod_id);
+
+-- Índex compost: útil per a cerques per cognom i nom
+CREATE INDEX idx_emp_noms ON employees (last_name, first_name);
+
+-- Consultar els índexs d'una taula
+SELECT index_name, uniqueness
+FROM   user_indexes
+WHERE  table_name = 'PRODUCTES';
+
+DROP INDEX idx_prod_nom;
+
+-- Sinònim: un àlies per a un objecte de l'esquema
+CREATE SYNONYM emp FOR employees;
+SELECT last_name, salary FROM emp;
+
+DROP SYNONYM emp;`
+};
+Object.keys(SQLS).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=colorSQL(SQLS[id]); });
+
+const E3sol=[
+  {ctx:'Crea una vista V_CLIENTS_ACTIUS que mostri clients amb saldo > 0.',code:`CREATE OR REPLACE VIEW v_clients_actius AS\n    SELECT client_id, nom, email, saldo, data_alta\n    FROM   clients\n    WHERE  saldo > 0\n    WITH CHECK OPTION;`,note:'Criteri 2.6 — Vista amb WITH CHECK OPTION: impedeix modificar files que quedarien fora del filtre de la vista.'}
+];
+(function(){
+  const c=document.getElementById('ex3-cont');
+  E3sol.forEach((d,i)=>{
+    const div=document.createElement('div'); div.className='ri';
+    div.innerHTML=`<div class="ri-q"><div class="ri-q-text"><strong>${i+1}.</strong> ${d.ctx}</div><button class="ri-btn" onclick="reveal(this,'E3a${i}')">▶ Veure solució SQL</button></div><div class="ri-ans" id="E3a${i}"><div class="ri-ans-label">Solució</div><pre class="sql-out">${colorSQL(d.code)}</pre><div class="ri-note">${d.note}</div></div>`;
+    c.appendChild(div);
+  });
+})();
+function reveal(btn,id){document.getElementById(id).classList.add('show');btn.style.display='none';}
+</script>
+</body>
+</html>
