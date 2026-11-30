@@ -169,22 +169,34 @@
 
   <!-- SECCIÓ 1: VISTES -->
   <section class="section">
-    <div class="sec-head"><span class="sec-num">1</span><div><h2 class="sec-title">Vistes</h2><p class="sec-sub">Criteri 2.6 — CREATE VIEW, WITH CHECK OPTION, WITH READ ONLY</p></div></div>
+    <div class="sec-head"><span class="sec-num">1</span><div><h2 class="sec-title">Vistes</h2><p class="sec-sub">Criteri 2.6 — CREATE VIEW, DML a través de vistes, WITH CHECK OPTION, WITH READ ONLY</p></div></div>
     <p class="lead">A més de les taules, Oracle permet crear altres objectes d'esquema: les <strong>vistes</strong> simplifiquen l'accés a dades complexes, les <strong>seqüències</strong> generen valors únics automàtics i els <strong>índexos</strong> acceleren les consultes.</p>
-    <div class="demo"><div class="demo-label">Exemple 6 · Crear i usar vistes</div><pre class="sql-out" id="d4"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Una vista és una consulta emmagatzemada que s'usa com si fos una taula. <strong>No</strong> emmagatzema dades, sinó la definició de la consulta. <code>CREATE OR REPLACE</code> actualitza la vista si ja existeix. <code>WITH CHECK OPTION</code> impedeix modificar files que quedarien fora de la vista. <code>WITH READ ONLY</code> impedeix qualsevol DML a través de la vista.</div></div></div>
+    <div class="demo"><div class="demo-label">Exemple 6 · Vista simple i operacions DML a través de la vista</div><pre class="sql-out" id="d4a"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Una <strong>vista simple</strong> es basa en una sola taula i no conté funcions de grup, <code>GROUP BY</code>, <code>DISTINCT</code>, <code>ROWNUM</code> ni expressions calculades. Es pot consultar i també modificar com si fos una taula.<br><strong>Conseqüències:</strong> la vista no guarda files pròpies, de manera que cada <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code> que es fa a través de la vista modifica la <strong>taula base</strong> (<code>EMPLOYEES</code>). El canvi es veu a la taula i a totes les vistes que en depenen, i es confirma o es desfà amb <code>COMMIT</code> / <code>ROLLBACK</code> com qualsevol DML. Per fer un <code>INSERT</code>, la vista ha d'incloure totes les columnes <code>NOT NULL</code> de la taula (aquí <code>last_name</code>, <code>email</code>, <code>hire_date</code> i <code>job_id</code>).</div></div></div>
+    <div class="ibox blue"><div class="ibox-label">Regles per fer operacions DML en una vista</div><div class="ibox-text">
+      &#10003; Normalment, es poden fer operacions DML en les <strong>vistes simples</strong>.<br>
+      &#10007; <strong>No</strong> es pot eliminar una fila si la vista conté:
+      <ul style="margin:4px 0 0 22px">
+        <li>funcions de grup (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>…);</li>
+        <li>una clàusula <code>GROUP BY</code>;</li>
+        <li>la paraula clau <code>DISTINCT</code>;</li>
+        <li>la pseudocolumna <code>ROWNUM</code>.</li>
+      </ul>
+      En aquests casos Oracle no pot saber a quina fila de la taula base correspon cada fila de la vista, i dona l'error <strong>ORA-01732</strong>.
+    </div></div>
+    <div class="demo"><div class="demo-label">Exemple 7 · Vistes amb JOIN, WITH CHECK OPTION i WITH READ ONLY</div><pre class="sql-out" id="d4"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Una vista és una consulta emmagatzemada que s'usa com si fos una taula. <strong>No</strong> emmagatzema dades, sinó la definició de la consulta. <code>CREATE OR REPLACE</code> actualitza la vista si ja existeix. <code>WITH CHECK OPTION</code> impedeix modificar files que quedarien fora de la vista. <code>WITH READ ONLY</code> impedeix qualsevol DML a través de la vista.</div></div></div>
   </section>
 
   <!-- SECCIÓ 2: SEQÜÈNCIES -->
   <section class="section">
     <div class="sec-head"><span class="sec-num">2</span><div><h2 class="sec-title">Seqüències</h2><p class="sec-sub">Criteri 2.8 — CREATE SEQUENCE, NEXTVAL, CURRVAL</p></div></div>
-    <div class="demo"><div class="demo-label">Exemple 7 · Seqüències per generar IDs únics</div><pre class="sql-out" id="d5"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>NEXTVAL</code> retorna el proper valor de la seqüència i l'incrementa (irreversible). <code>CURRVAL</code> retorna el darrer valor obtingut per la sessió actual. En Oracle 12c+ es pot usar la sintaxi <code>columna NUMBER GENERATED ALWAYS AS IDENTITY</code>.</div></div></div>
+    <div class="demo"><div class="demo-label">Exemple 8 · Seqüències per generar IDs únics</div><pre class="sql-out" id="d5"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>NEXTVAL</code> retorna el proper valor de la seqüència i l'incrementa (irreversible). <code>CURRVAL</code> retorna el darrer valor obtingut per la sessió actual. En Oracle 12c+ es pot usar la sintaxi <code>columna NUMBER GENERATED ALWAYS AS IDENTITY</code>.</div></div></div>
   </section>
 
   <!-- SECCIÓ 3: ÍNDEXS I SINÒNIMS -->
   <section class="section">
     <div class="sec-head"><span class="sec-num">3</span><div><h2 class="sec-title">Índexs i sinònims</h2><p class="sec-sub">Criteri 2.8 — CREATE INDEX, CREATE SYNONYM</p></div></div>
     <p class="lead">Un <strong>índex</strong> és una estructura que Oracle manté al costat de la taula per trobar files sense haver de llegir-la sencera. Oracle crea automàticament un índex únic per a cada <code>PRIMARY KEY</code> i cada <code>UNIQUE</code>; la resta s'han de crear a mà. Un <strong>sinònim</strong> és un nom alternatiu per a un objecte (taula, vista, seqüència…).</p>
-    <div class="demo"><div class="demo-label">Exemple 8 · Índexs i sinònims</div><pre class="sql-out" id="d8"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Un índex <strong>no únic</strong> permet valors repetits i només serveix per accelerar consultes; no és una restricció. Convé crear-ne sobre columnes que s'usen sovint al <code>WHERE</code>, als <code>JOIN</code> (les FK) o a l'<code>ORDER BY</code>. A canvi, cada <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code> ha d'actualitzar també l'índex, per això no se n'han de crear sense necessitat. Un sinònim privat només el veu el seu propietari; <code>CREATE PUBLIC SYNONYM</code> el fa visible a tots els usuaris (cal el privilegi corresponent).</div></div></div>
+    <div class="demo"><div class="demo-label">Exemple 9 · Índexs i sinònims</div><pre class="sql-out" id="d8"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Un índex <strong>no únic</strong> permet valors repetits i només serveix per accelerar consultes; no és una restricció. Convé crear-ne sobre columnes que s'usen sovint al <code>WHERE</code>, als <code>JOIN</code> (les FK) o a l'<code>ORDER BY</code>. A canvi, cada <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code> ha d'actualitzar també l'índex, per això no se n'han de crear sense necessitat. Un sinònim privat només el veu el seu propietari; <code>CREATE PUBLIC SYNONYM</code> el fa visible a tots els usuaris (cal el privilegi corresponent).</div></div></div>
   </section>
 
   <!-- EXERCICIS -->
@@ -299,12 +311,41 @@ function colorCode(t){
   t=escSQL(t);
   t=t.replace(/('[^']*')/g,'<span class="str">$1</span>');
   t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
-  t=t.replace(/\b(SELECT|FROM|WHERE|AND|OR|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|SEQUENCE|CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES|NOT\s+NULL|UNIQUE|CHECK|DEFAULT|ADD|MODIFY|RENAME|PURGE|OR\s+REPLACE|READ\s+ONLY|CHECK\s+OPTION|CASCADE|NEXTVAL|CURRVAL|INCREMENT\s+BY|START\s+WITH|MAXVALUE|NOCACHE|NOCYCLE|AS|ON\s+DELETE|SET\s+NULL|WITH|SYNONYM|PUBLIC|INSERT|INTO|VALUES|ON)\b/gi,'<span class="kw">$1</span>');
+  t=t.replace(/\b(SELECT|FROM|WHERE|AND|OR|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|SEQUENCE|CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES|NOT\s+NULL|UNIQUE|CHECK|DEFAULT|ADD|MODIFY|RENAME|PURGE|OR\s+REPLACE|READ\s+ONLY|CHECK\s+OPTION|CASCADE|NEXTVAL|CURRVAL|INCREMENT\s+BY|START\s+WITH|MAXVALUE|NOCACHE|NOCYCLE|AS|ON\s+DELETE|SET\s+NULL|WITH|SYNONYM|PUBLIC|INSERT|INTO|VALUES|ON|UPDATE|SET|DELETE|DISTINCT|ROLLBACK)\b/gi,'<span class="kw">$1</span>');
   t=t.replace(/\b(NUMBER|VARCHAR2|CHAR|DATE|TIMESTAMP|CLOB|BLOB|SYSDATE|TO_DATE|COUNT|AVG|ROUND|LEFT\s+JOIN|JOIN)\b/gi,'<span class="fn">$1</span>');
   return t;
 }
 const SQLS={
-d4:`-- Vista simple: empleats del departament de vendes
+d4a:`-- Vista simple: una sola taula, sense funcions de grup ni GROUP BY
+CREATE OR REPLACE VIEW v_emp_it AS
+    SELECT employee_id, first_name, last_name, email,
+           hire_date, job_id, salary, department_id
+    FROM   employees
+    WHERE  department_id = 60;
+
+-- Es consulta com una taula
+SELECT last_name, salary FROM v_emp_it;
+
+-- DML a través de la vista: modifica la taula EMPLOYEES
+UPDATE v_emp_it SET salary = salary * 1.10 WHERE employee_id = 105;
+-- 1 fila actualizada.
+
+DELETE FROM v_emp_it WHERE employee_id = 107;
+-- 1 fila eliminada.
+
+-- El canvi s'ha fet a la taula base
+SELECT last_name, salary FROM employees WHERE employee_id = 105;
+
+ROLLBACK;   -- desfem els canvis de l'exemple
+
+-- Vista amb DISTINCT: no es pot eliminar a través d'ella
+CREATE OR REPLACE VIEW v_feines_dept AS
+    SELECT DISTINCT department_id, job_id
+    FROM   employees;
+
+DELETE FROM v_feines_dept WHERE department_id = 60;
+-- ORA-01732: data manipulation operation not legal on this view`,
+d4:`-- Vista amb JOIN: empleats del departament de vendes
 CREATE OR REPLACE VIEW v_vendes AS
     SELECT e.employee_id, e.last_name, e.salary,
            e.commission_pct, d.department_name
@@ -316,7 +357,7 @@ CREATE OR REPLACE VIEW v_vendes AS
 -- Consultar la vista com si fos una taula
 SELECT * FROM v_vendes WHERE salary > 8000;
 
--- Vista de resum (de solo lectura)
+-- Vista de resum (només lectura)
 CREATE OR REPLACE VIEW v_resum_dept AS
     SELECT d.department_name,
            COUNT(e.employee_id)    AS num_emp,
