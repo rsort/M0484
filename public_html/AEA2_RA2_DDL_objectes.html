@@ -183,7 +183,7 @@
       </ul>
       En aquests casos Oracle no pot saber a quina fila de la taula base correspon cada fila de la vista, i dona l'error <strong>ORA-01732</strong>.
     </div></div>
-    <div class="demo"><div class="demo-label">Exemple 7 · Vistes amb JOIN, WITH CHECK OPTION i WITH READ ONLY</div><pre class="sql-out" id="d4"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Una vista és una consulta emmagatzemada que s'usa com si fos una taula. <strong>No</strong> emmagatzema dades, sinó la definició de la consulta. <code>CREATE OR REPLACE</code> actualitza la vista si ja existeix. <code>WITH CHECK OPTION</code> impedeix modificar files que quedarien fora de la vista. <code>WITH READ ONLY</code> impedeix qualsevol DML a través de la vista.</div></div></div>
+    <div class="demo"><div class="demo-label">Exemple 7 · WITH CHECK OPTION i WITH READ ONLY en vistes simples</div><pre class="sql-out" id="d4"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Aquestes dues opcions només tenen efecte en vistes que admeten DML, és a dir, en <strong>vistes simples</strong>.<br><code>WITH CHECK OPTION</code> permet fer DML a través de la vista, però només si la fila resultant continua complint el <code>WHERE</code> de la vista. Si una fila en sortiria (aquí, canviar un empleat de departament), Oracle dona l'error <strong>ORA-01402</strong>. Posar nom a la restricció (<code>CONSTRAINT ck_v_emp_vendes</code>) facilita identificar-la als missatges d'error i al diccionari de dades.<br><code>WITH READ ONLY</code> converteix la vista en només consulta: qualsevol <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code> dona l'error <strong>ORA-42399</strong>, encara que la vista sigui simple.<br>En una vista complexa (amb <code>GROUP BY</code>, <code>DISTINCT</code> o funcions de grup) aquestes opcions no aporten res, perquè la vista ja no admet DML.</div></div></div>
   </section>
 
   <!-- SECCIÓ 2: SEQÜÈNCIES -->
@@ -311,7 +311,7 @@ function colorCode(t){
   t=escSQL(t);
   t=t.replace(/('[^']*')/g,'<span class="str">$1</span>');
   t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
-  t=t.replace(/\b(SELECT|FROM|WHERE|AND|OR|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|SEQUENCE|CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES|NOT\s+NULL|UNIQUE|CHECK|DEFAULT|ADD|MODIFY|RENAME|PURGE|OR\s+REPLACE|READ\s+ONLY|CHECK\s+OPTION|CASCADE|NEXTVAL|CURRVAL|INCREMENT\s+BY|START\s+WITH|MAXVALUE|NOCACHE|NOCYCLE|AS|ON\s+DELETE|SET\s+NULL|WITH|SYNONYM|PUBLIC|INSERT|INTO|VALUES|ON|UPDATE|SET|DELETE|DISTINCT|ROLLBACK)\b/gi,'<span class="kw">$1</span>');
+  t=t.replace(/\b(SELECT|FROM|WHERE|AND|OR|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|SEQUENCE|CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|REFERENCES|NOT\s+NULL|UNIQUE|CHECK\s+OPTION|CHECK|DEFAULT|ADD|MODIFY|RENAME|PURGE|OR\s+REPLACE|READ\s+ONLY|CHECK\s+OPTION|CASCADE|NEXTVAL|CURRVAL|INCREMENT\s+BY|START\s+WITH|MAXVALUE|NOCACHE|NOCYCLE|AS|ON\s+DELETE|SET\s+NULL|WITH|SYNONYM|PUBLIC|INSERT|INTO|VALUES|ON|UPDATE|SET|DELETE|DISTINCT|ROLLBACK)\b/gi,'<span class="kw">$1</span>');
   t=t.replace(/\b(NUMBER|VARCHAR2|CHAR|DATE|TIMESTAMP|CLOB|BLOB|SYSDATE|TO_DATE|COUNT|AVG|ROUND|LEFT\s+JOIN|JOIN)\b/gi,'<span class="fn">$1</span>');
   return t;
 }
@@ -345,30 +345,37 @@ CREATE OR REPLACE VIEW v_feines_dept AS
 
 DELETE FROM v_feines_dept WHERE department_id = 60;
 -- ORA-01732: data manipulation operation not legal on this view`,
-d4:`-- Vista amb JOIN: empleats del departament de vendes
-CREATE OR REPLACE VIEW v_vendes AS
-    SELECT e.employee_id, e.last_name, e.salary,
-           e.commission_pct, d.department_name
-    FROM   employees e
-           JOIN departments d ON e.department_id = d.department_id
-    WHERE  d.department_name = 'Sales'
-    WITH CHECK OPTION CONSTRAINT ck_v_vendes;
+d4:`-- WITH CHECK OPTION: només es poden modificar files que la vista pot veure
+CREATE OR REPLACE VIEW v_emp_vendes AS
+    SELECT employee_id, last_name, email, hire_date,
+           job_id, salary, department_id
+    FROM   employees
+    WHERE  department_id = 80
+    WITH CHECK OPTION CONSTRAINT ck_v_emp_vendes;
 
--- Consultar la vista com si fos una taula
-SELECT * FROM v_vendes WHERE salary > 8000;
+-- ✓ Permès: la fila continua sent del departament 80
+UPDATE v_emp_vendes SET salary = salary + 100 WHERE employee_id = 150;
+-- 1 fila actualizada.
 
--- Vista de resum (només lectura)
-CREATE OR REPLACE VIEW v_resum_dept AS
-    SELECT d.department_name,
-           COUNT(e.employee_id)    AS num_emp,
-           ROUND(AVG(e.salary), 2) AS avg_sal
-    FROM   departments d
-           LEFT JOIN employees e USING (department_id)
-    GROUP BY d.department_name
+-- ✗ Error: la fila sortiria de la vista
+UPDATE v_emp_vendes SET department_id = 50 WHERE employee_id = 150;
+-- ORA-01402: view WITH CHECK OPTION where-clause violation
+
+-- WITH READ ONLY: la vista només es pot consultar
+CREATE OR REPLACE VIEW v_emp_consulta AS
+    SELECT employee_id, last_name, salary, department_id
+    FROM   employees
     WITH READ ONLY;
 
+SELECT last_name, salary FROM v_emp_consulta WHERE department_id = 90;
+
+UPDATE v_emp_consulta SET salary = 0 WHERE employee_id = 100;
+-- ORA-42399: cannot perform a DML operation on a read-only view
+
+ROLLBACK;   -- desfem el primer UPDATE
+
 -- Eliminar una vista
-DROP VIEW v_vendes;`,
+DROP VIEW v_emp_consulta;`,
 d5:`-- Crear una seqüència
 CREATE SEQUENCE seq_prod_id
     START WITH 1000
