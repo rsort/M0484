@@ -416,7 +416,7 @@ DROP SYNONYM emp;`
 Object.keys(SQLS).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=colorSQL(SQLS[id]); });
 
 const E3sol=[
-  {ctx:'Crea una vista V_CLIENTS_ACTIUS que mostri clients amb saldo > 0.',code:`CREATE OR REPLACE VIEW v_clients_actius AS\n    SELECT client_id, nom, email, saldo, data_alta\n    FROM   clients\n    WHERE  saldo > 0\n    WITH CHECK OPTION;`,note:'Criteri 2.6 — Vista amb WITH CHECK OPTION: impedeix modificar files que quedarien fora del filtre de la vista.'}
+  {ctx:'Fes servir la taula <code>CLIENTS</code> de l\'exercici 3 de la pàgina <a href="AEA2_RA2_DDL.html" style="color:var(--accent)">Taules i restriccions</a>:<pre class="pre-out">CLIENTS (client_id NUMBER(8) PK, nom VARCHAR2(100) NOT NULL,\n         email VARCHAR2(200) NOT NULL UNIQUE, data_alta DATE,\n         saldo NUMBER(10,2) CHECK (saldo &gt;= 0))</pre>Crea la vista <code>V_CLIENTS_ACTIUS</code> amb el número de client, el nom, l\'email, el saldo i la data d\'alta dels clients que tenen saldo positiu (<code>saldo &gt; 0</code>). La vista ha d\'impedir que, a través d\'ella, es modifiqui un client de manera que deixi de ser actiu (saldo igual a 0).',code:`CREATE OR REPLACE VIEW v_clients_actius AS\n    SELECT client_id, nom, email, saldo, data_alta\n    FROM   clients\n    WHERE  saldo > 0\n    WITH CHECK OPTION;`,note:'Criteri 2.6 — Vista amb WITH CHECK OPTION: impedeix modificar files que quedarien fora del filtre de la vista.'}
 ];
 (function(){
   const c=document.getElementById('ex3-cont');
