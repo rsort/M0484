@@ -385,12 +385,12 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
     </div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">12</div><div><div class="ex-name">Exercici 12</div></div></div>
-      <div class="ex-enunciat"><p>Explica per què user3 perd el privilegi CREATE SESSION quan aquest es revoca de user2.</p></div>
+      <div class="ex-enunciat"><p>Explica per què user3 conserva el privilegi CREATE SESSION encara que aquest es revoqui de user2.</p></div>
     </div>
     <div class="subhead">Activitat 5: Assignació de privilegis d'objecte</div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">13</div><div><div class="ex-name">Exercici 13</div></div></div>
-      <div class="ex-enunciat"><p>Crea una taula employee a l'esquema de user1 i concedeix el privilegi SELECT a user2 i user3 (connecta't com a user1 i crea la taula; després, connecta't com a system i concedeix el privilegi).</p><pre class="pre-out">CREATE TABLE employee (
+      <div class="ex-enunciat"><p>Crea una taula employee a l'esquema de user1 i concedeix el privilegi SELECT a user2 (connecta't com a user1 i crea la taula; després, connecta't com a system i concedeix el privilegi).</p><pre class="pre-out">CREATE TABLE employee (
     emp_id   NUMBER PRIMARY KEY,
     emp_name VARCHAR2(50),
     address  VARCHAR2(25),
@@ -402,7 +402,7 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
     </div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">15</div><div><div class="ex-name">Exercici 15</div></div></div>
-      <div class="ex-enunciat"><p>Atorga a user2 el privilegi SELECT només sobre la columna salary de la taula employee.</p></div>
+      <div class="ex-enunciat"><p>Atorga a user2 el privilegi INSERT només sobre les columnes emp_id, emp_name i salary de la taula employee.</p><p><em>Recorda que el privilegi SELECT no es pot limitar a unes columnes: per deixar consultar només algunes columnes cal una vista (ho faràs a l'exercici 25).</em></p></div>
     </div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">16</div><div><div class="ex-name">Exercici 16</div></div></div>
@@ -410,7 +410,7 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
     </div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">17</div><div><div class="ex-name">Exercici 17</div></div></div>
-      <div class="ex-enunciat"><p>Comprova els privilegis concedits sobre la taula employee, incloent-hi columnes específiques, utilitzant la vista DBA_TAB_PRIVS.</p></div>
+      <div class="ex-enunciat"><p>Comprova els privilegis concedits sobre la taula employee utilitzant la vista DBA_TAB_PRIVS i, per als privilegis concedits només sobre algunes columnes, la vista DBA_COL_PRIVS.</p></div>
     </div>
     <div class="subhead">Activitat 6: Atorgar el privilegi de donar un privilegi</div>
     <div class="exercise">
@@ -441,7 +441,7 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
     <div class="subhead">Activitat 8: Assignació de privilegis a rols i usuaris</div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">24</div><div><div class="ex-name">Exercici 24</div></div></div>
-      <div class="ex-enunciat"><p>Concedeix el rol role_readonly a user2 i assigna-li els privilegis SELECT i UPDATE en la taula employee.</p></div>
+      <div class="ex-enunciat"><p>Concedeix el rol role_readonly a user2 i assigna al rol role_readonly els privilegis SELECT i UPDATE sobre la taula employee.</p></div>
     </div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">25</div><div><div class="ex-name">Exercici 25</div></div></div>
@@ -450,7 +450,7 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
     <div class="subhead">Activitat 9: Modificació d'usuaris i rols</div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">26</div><div><div class="ex-name">Exercici 26</div></div></div>
-      <div class="ex-enunciat"><p>Canvia la contrasenya de user1 a newpassword1 i afegeix el privilegi DROP TABLE al rol role_admin.</p></div>
+      <div class="ex-enunciat"><p>Canvia la contrasenya de user1 a newpassword1 i afegeix al rol role_admin el privilegi de sistema DROP ANY TABLE.</p></div>
     </div>
     <div class="subhead">Activitat 10: Revocació de privilegis a usuaris i rols</div>
     <div class="exercise">
