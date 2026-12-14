@@ -153,7 +153,7 @@
       <span class="badge b-new">DCL</span>
     </div>
     <h1 class="page-title">DCL — Control d'accés i privilegis</h1>
-    <p class="page-sub">Crear usuaris, atorgar i revocar privilegis, i gestionar rols amb <strong>GRANT</strong> i <strong>REVOKE</strong>.</p>
+    <p class="page-sub">Crear, modificar, bloquejar i eliminar usuaris; atorgar i revocar privilegis de sistema i d'objecte amb <strong>GRANT</strong> i <strong>REVOKE</strong>; gestionar rols i consultar-ho tot al diccionari de dades.</p>
     <div class="obj-box">
       <div class="obj-icon">🎯</div>
       <div>
@@ -166,47 +166,152 @@
     </div>
   </header>
 
-  <!-- SECCIÓ: DCL -->
+  <!-- SECCIÓ 1: USUARIS -->
   <section class="section">
-    <div class="sec-head"><span class="sec-num">1</span><div><h2 class="sec-title">Gestió d'usuaris i privilegis</h2><p class="sec-sub">Criteri 2.7 · 2.8 — GRANT, REVOKE, perfils i rols</p></div></div>
-    <p class="lead">El <strong>DCL (Data Control Language)</strong> gestiona qui pot fer què a la base de dades. Oracle distingeix entre <strong>privilegis de sistema</strong> (CREATE TABLE, CREATE USER...) i <strong>privilegis d'objecte</strong> (SELECT, INSERT, UPDATE sobre una taula concreta).</p>
-
-    <div class="ibox blue">
-      <div class="ibox-label">Privilegis de sistema vs. privilegis d'objecte</div>
-      <div class="ibox-text">
-        <strong>Privilegis de sistema:</strong> controlen el que un usuari pot fer dins la BD (crear taules, crear usuaris, connectar-se...). Exemple: <code>CREATE SESSION</code>, <code>CREATE TABLE</code>.<br>
-        <strong>Privilegis d'objecte:</strong> controlen l'accés a un objecte concret (taula, vista, seqüència...). Exemple: <code>SELECT ON hr.employees</code>, <code>INSERT ON hr.departments</code>.
-      </div>
-    </div>
-
-    <div class="demo"><div class="demo-label">Exemple 16 · Crear usuaris, atorgar i revocar privilegis</div><pre class="sql-out" id="d11"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text"><code>GRANT privilegi ON objecte TO usuari</code> atorga permisos. <code>WITH GRANT OPTION</code> permet que l'usuari delegui el privilegi a d'altres. <code>REVOKE</code> retira el privilegi. Els <strong>rols</strong> agrupen privilegis per facilitar l'administració: en lloc de donar privilegis individualment a cada usuari, es crea un rol i s'assigna. Oracle inclou rols predefinits com <code>CONNECT</code>, <code>RESOURCE</code> i <code>DBA</code>.</div></div></div>
-  </section>
-
-  <section class="section">
-    <div class="sec-head"><span class="sec-num">2</span><div><h2 class="sec-title">Taula de privilegis principals</h2><p class="sec-sub">Criteri 2.7 — Referència ràpida</p></div></div>
+    <div class="sec-head"><span class="sec-num">1</span><div><h2 class="sec-title">Usuaris</h2><p class="sec-sub">Criteri 2.7 · 2.8 — CREATE USER, ALTER USER, DROP USER, connectar-se com un altre usuari</p></div></div>
+    <p class="lead">El <strong>DCL (Data Control Language)</strong> gestiona <strong>qui</strong> pot accedir a la base de dades i <strong>què</strong> hi pot fer. Cada usuari té un <strong>esquema</strong> amb el mateix nom, on es guarden els objectes que crea (taules, vistes, seqüències…). Per referir-se a un objecte d'un altre esquema s'escriu <code>esquema.objecte</code> (per exemple <code>hr.employees</code>). Aquestes sentències les executa un usuari administrador (<code>SYSTEM</code>), excepte quan s'indica el contrari.</p>
     <div class="tbl-wrap">
       <table class="tbl">
-        <thead><tr><th>Tipus</th><th>Privilegi</th><th>Descripció</th></tr></thead>
+        <thead><tr><th>Sintaxi</th><th>Què fa</th></tr></thead>
         <tbody>
-          <tr><td>Sistema</td><td>CREATE SESSION</td><td class="desc">Permet connectar-se a la base de dades.</td></tr>
-          <tr><td>Sistema</td><td>CREATE TABLE</td><td class="desc">Permet crear taules al propi esquema.</td></tr>
-          <tr><td>Sistema</td><td>CREATE VIEW</td><td class="desc">Permet crear vistes.</td></tr>
-          <tr><td>Sistema</td><td>CREATE SEQUENCE</td><td class="desc">Permet crear seqüències.</td></tr>
-          <tr><td>Sistema</td><td>CREATE USER</td><td class="desc">Permet crear nous usuaris (normalment reservat al DBA).</td></tr>
-          <tr><td>Objecte</td><td>SELECT ON taula</td><td class="desc">Permet consultar les dades d'una taula o vista.</td></tr>
-          <tr><td>Objecte</td><td>INSERT ON taula</td><td class="desc">Permet inserir files a la taula.</td></tr>
-          <tr><td>Objecte</td><td>UPDATE ON taula</td><td class="desc">Permet actualitzar files de la taula.</td></tr>
-          <tr><td>Objecte</td><td>DELETE ON taula</td><td class="desc">Permet eliminar files de la taula.</td></tr>
-          <tr><td>Objecte</td><td>EXECUTE ON proc</td><td class="desc">Permet executar un procediment o funció.</td></tr>
+          <tr><td>CREATE USER usuari IDENTIFIED BY contrasenya<br>&nbsp;&nbsp;[DEFAULT TABLESPACE ts] [QUOTA {n M | UNLIMITED} ON ts];</td><td class="desc">Crea l'usuari. Un usuari nou <strong>no es pot connectar</strong> fins que no rep el privilegi <code>CREATE SESSION</code>.</td></tr>
+          <tr><td>ALTER USER usuari IDENTIFIED BY nova_contrasenya;</td><td class="desc">Canvia la contrasenya.</td></tr>
+          <tr><td>ALTER USER usuari ACCOUNT {LOCK | UNLOCK};</td><td class="desc">Bloqueja o desbloqueja el compte. Un usuari bloquejat no es pot connectar (error <strong>ORA-28000</strong>), però conserva els objectes i els privilegis.</td></tr>
+          <tr><td>ALTER USER usuari QUOTA {n M | UNLIMITED} ON ts;</td><td class="desc">Espai que pot ocupar al tablespace. Sense quota, l'usuari pot crear una taula però no hi pot inserir files (error <strong>ORA-01950</strong>).</td></tr>
+          <tr><td>DROP USER usuari [CASCADE];</td><td class="desc">Elimina l'usuari. Si té objectes al seu esquema cal <code>CASCADE</code>, que els elimina tots. No es pot eliminar un usuari que està connectat (error <strong>ORA-01940</strong>).</td></tr>
         </tbody>
       </table>
     </div>
+    <div class="ibox red"><div class="ibox-label">Oracle 21c: per què cal <code>alter session set "_ORACLE_SCRIPT"=true;</code></div><div class="ibox-text">Oracle 12c i posteriors treballen amb una arquitectura <em>multitenant</em>. Si estem connectats al contenidor arrel (<code>CDB$ROOT</code>), els usuaris i rols que es creen són <em>comuns</em> i el seu nom ha de començar per <code>C##</code>; si no, Oracle dona l'error <strong>ORA-65096: invalid common user or role name</strong>. Aquesta sentència, executada abans de crear usuaris o rols i <strong>a cada sessió nova</strong>, permet fer servir noms normals (<code>user1</code>, <code>role_admin</code>…). És un paràmetre intern pensat per a entorns de pràctiques, no per a producció.</div></div>
+    <div class="ibox blue"><div class="ibox-label">Connectar-se com un altre usuari</div><div class="ibox-text">Molts exercicis demanen fer una acció <em>com a</em> un usuari concret (per exemple, que l'usuari que ha rebut un privilegi el concedeixi a un altre). A SQL Developer es crea una <strong>connexió nova</strong> amb el nom d'usuari i la contrasenya, i s'obre un full de treball amb aquesta connexió. En un script també es pot fer amb <code>CONNECT usuari/contrasenya</code>. Comproveu sempre amb quin usuari esteu connectats: <code>SELECT USER FROM dual;</code></div></div>
+    <div class="demo"><div class="demo-label">Exemple 16 · Crear, modificar i eliminar usuaris</div><pre class="sql-out" id="d16"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Oracle guarda els noms d'usuaris, rols i objectes en <strong>majúscules</strong>: a les sentències DCL es poden escriure en minúscules, però a les consultes al diccionari de dades s'han de comparar en majúscules (<code>WHERE username = 'ALUMNE1'</code>). El bloqueig (<code>ACCOUNT LOCK</code>) és l'opció adequada per impedir temporalment l'accés sense perdre res.</div></div></div>
+  </section>
 
-    <div class="ibox yellow">
-      <div class="ibox-label">Rols predefinits d'Oracle</div>
-      <div class="ibox-text">
-        <strong>CONNECT:</strong> permet connectar-se i crear taules bàsiques. <strong>RESOURCE:</strong> inclou els privilegis de CONNECT i permet crear procediments, triggers, etc. <strong>DBA:</strong> rol d'administrador amb tots els privilegis del sistema. En producció s'aconsella crear rols personalitzats amb només els privilegis necessaris (principi del mínim privilegi).
-      </div>
+  <!-- SECCIÓ 2: PRIVILEGIS DE SISTEMA -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">2</span><div><h2 class="sec-title">Privilegis de sistema</h2><p class="sec-sub">Criteri 2.7 — GRANT / REVOKE de privilegis de sistema, WITH ADMIN OPTION</p></div></div>
+    <p class="lead">Un <strong>privilegi de sistema</strong> permet fer un tipus d'acció a la base de dades (connectar-se, crear taules, crear usuaris…). No va lligat a cap objecte concret.</p>
+    <pre class="sql-out" style="margin-bottom:16px">GRANT privilegi [, privilegi]... TO {usuari | rol | PUBLIC} [, ...] [WITH ADMIN OPTION];
+REVOKE privilegi [, privilegi]... FROM {usuari | rol | PUBLIC} [, ...];</pre>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Privilegi de sistema</th><th>Permet…</th></tr></thead>
+        <tbody>
+          <tr><td>CREATE SESSION</td><td class="desc">Connectar-se a la base de dades (sense ell: error <strong>ORA-01045</strong>).</td></tr>
+          <tr><td>CREATE TABLE · CREATE VIEW · CREATE SEQUENCE · CREATE SYNONYM</td><td class="desc">Crear aquests objectes al <strong>propi</strong> esquema.</td></tr>
+          <tr><td>CREATE ANY TABLE · DROP ANY TABLE · SELECT ANY TABLE…</td><td class="desc">Fer l'acció sobre objectes de <strong>qualsevol</strong> esquema (privilegis <code>ANY</code>, molt potents).</td></tr>
+          <tr><td>CREATE USER · ALTER USER · DROP USER · CREATE ROLE</td><td class="desc">Administrar usuaris i rols (reservats a l'administrador).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ibox yellow"><div class="ibox-label">No existeix el privilegi «DROP TABLE»</div><div class="ibox-text">Un usuari sempre pot eliminar i modificar els objectes del <strong>seu propi esquema</strong> sense cap privilegi. Per eliminar taules d'<strong>altres</strong> esquemes cal el privilegi de sistema <code>DROP ANY TABLE</code>. El mateix passa amb <code>ALTER</code>: <code>ALTER ANY TABLE</code>.</div></div>
+    <div class="ibox blue"><div class="ibox-label">WITH ADMIN OPTION</div><div class="ibox-text">L'usuari que rep el privilegi el pot <strong>concedir</strong> a altres usuaris o rols (i també revocar-lo). Si després es revoca el privilegi a aquest usuari, els usuaris a qui ell l'havia concedit <strong>el conserven</strong>: la revocació de privilegis de sistema <strong>no es propaga en cascada</strong>.</div></div>
+    <div class="demo"><div class="demo-label">Exemple 17 · Privilegis de sistema i WITH ADMIN OPTION</div><pre class="sql-out" id="d17"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Un mateix <code>GRANT</code> pot donar diversos privilegis a diversos usuaris alhora. <code>coordinador</code> ha rebut <code>CREATE SESSION</code> amb <code>WITH ADMIN OPTION</code> i l'ha passat a <code>alumne2</code>. Quan SYSTEM el revoca a <code>coordinador</code>, <code>alumne2</code> el continua tenint: Oracle no recorda qui va concedir un privilegi de sistema, i per tant no el pot retirar en cascada.</div></div></div>
+  </section>
+
+  <!-- SECCIÓ 3: PRIVILEGIS D'OBJECTE -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">3</span><div><h2 class="sec-title">Privilegis d'objecte</h2><p class="sec-sub">Criteri 2.7 — GRANT / REVOKE sobre taules i vistes, privilegis de columna, WITH GRANT OPTION</p></div></div>
+    <p class="lead">Un <strong>privilegi d'objecte</strong> permet fer una acció sobre un objecte concret d'un esquema (una taula, una vista, una seqüència…). El propietari de l'objecte ja té tots els privilegis; els altres usuaris els han de rebre.</p>
+    <pre class="sql-out" style="margin-bottom:16px">GRANT {privilegi [(columna [, columna]...)] [, ...] | ALL}
+  ON [esquema.]objecte
+  TO {usuari | rol | PUBLIC} [, ...] [WITH GRANT OPTION];
+
+REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLIC} [, ...];</pre>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Privilegi</th><th>Objectes</th><th>Permet…</th></tr></thead>
+        <tbody>
+          <tr><td>SELECT</td><td class="desc">taula, vista, seqüència</td><td class="desc">Consultar (en una seqüència: <code>NEXTVAL</code> / <code>CURRVAL</code>).</td></tr>
+          <tr><td>INSERT · UPDATE · DELETE</td><td class="desc">taula, vista</td><td class="desc">Modificar les dades.</td></tr>
+          <tr><td>ALTER · INDEX · REFERENCES</td><td class="desc">taula</td><td class="desc">Modificar l'estructura, crear-hi índexs, fer-hi referència amb una FK.</td></tr>
+          <tr><td>EXECUTE</td><td class="desc">procediment, funció, paquet</td><td class="desc">Executar-lo.</td></tr>
+          <tr><td>ALL</td><td class="desc">qualsevol</td><td class="desc">Tots els privilegis aplicables a l'objecte.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ibox yellow"><div class="ibox-label">Privilegis sobre columnes concretes</div><div class="ibox-text">Oracle només permet limitar a unes columnes els privilegis <code>INSERT</code>, <code>UPDATE</code> i <code>REFERENCES</code>: <code>GRANT UPDATE (col1, col2) ON taula TO usuari;</code>. <strong><code>SELECT</code> no es pot donar per columnes</strong>: per deixar consultar només algunes columnes, es crea una <strong>vista</strong> amb aquestes columnes i es dona <code>SELECT</code> sobre la vista.</div></div>
+    <div class="ibox blue"><div class="ibox-label">Qui pot concedir un privilegi d'objecte?</div><div class="ibox-text">
+      El <strong>propietari</strong> de l'objecte · un usuari que l'ha rebut <strong>WITH GRANT OPTION</strong> · un usuari amb el privilegi de sistema <code>GRANT ANY OBJECT PRIVILEGE</code> (com <code>SYSTEM</code>), que ho pot fer sobre objectes d'altres esquemes indicant <code>esquema.objecte</code>.
+    </div></div>
+    <div class="demo"><div class="demo-label">Exemple 18 · Privilegis d'objecte, de columna i WITH GRANT OPTION</div><pre class="sql-out" id="d18"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Quan es revoca un privilegi d'objecte a un usuari que l'havia rebut <code>WITH GRANT OPTION</code>, Oracle revoca també, <strong>en cascada</strong>, els privilegis que aquest usuari havia concedit a altres: Oracle guarda qui ha concedit cada privilegi d'objecte (columna <code>GRANTOR</code>). En canvi, si un usuari ha rebut el mateix privilegi de <strong>dos concedents diferents</strong>, en revocar-ne un conserva l'altre.</div></div></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th></th><th>Privilegis de sistema</th><th>Privilegis d'objecte</th></tr></thead>
+        <tbody>
+          <tr><td class="desc"><strong>Opció per poder-los concedir</strong></td><td>WITH ADMIN OPTION</td><td>WITH GRANT OPTION</td></tr>
+          <tr><td class="desc"><strong>En revocar-lo a qui el va concedir…</strong></td><td class="desc">els usuaris que el van rebre d'ell <strong>el conserven</strong> (no hi ha cascada)</td><td class="desc">els usuaris que el van rebre d'ell <strong>el perden</strong> (revocació en cascada)</td></tr>
+          <tr><td class="desc"><strong>On es consulten</strong></td><td>DBA_SYS_PRIVS</td><td>DBA_TAB_PRIVS · DBA_COL_PRIVS</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCIÓ 4: ROLS -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">4</span><div><h2 class="sec-title">Rols</h2><p class="sec-sub">Criteri 2.7 — CREATE ROLE, privilegis a rols, rols a usuaris</p></div></div>
+    <p class="lead">Un <strong>rol</strong> és un conjunt de privilegis (de sistema i/o d'objecte) amb un nom. Primer es donen els privilegis al rol i després el rol als usuaris. Si es canvien els privilegis del rol, el canvi afecta tots els usuaris que el tenen.</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Sintaxi</th><th>Què fa</th></tr></thead>
+        <tbody>
+          <tr><td>CREATE ROLE rol;</td><td class="desc">Crea un rol buit.</td></tr>
+          <tr><td>GRANT privilegi [, ...] [ON objecte] TO rol;</td><td class="desc">Afegeix privilegis de sistema o d'objecte al rol.</td></tr>
+          <tr><td>GRANT rol TO usuari [, ...] [WITH ADMIN OPTION];</td><td class="desc">Assigna el rol a usuaris (o a un altre rol).</td></tr>
+          <tr><td>REVOKE privilegi [ON objecte] FROM rol;</td><td class="desc">Treu un privilegi del rol.</td></tr>
+          <tr><td>REVOKE rol FROM usuari;</td><td class="desc">Treu el rol a un usuari.</td></tr>
+          <tr><td>DROP ROLE rol;</td><td class="desc">Elimina el rol; els usuaris que el tenien perden els seus privilegis.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ibox blue"><div class="ibox-label">Rols i privilegis d'objecte: quina diferència hi ha?</div><div class="ibox-text">
+      Un <strong>privilegi d'objecte</strong> és un permís concret sobre un objecte concret (per exemple, <code>SELECT</code> sobre una taula) i es dona a un usuari o a un rol.<br>
+      Un <strong>rol</strong> no és un permís, sinó un <strong>contenidor</strong> de permisos que s'assigna a usuaris. Serveix per agrupar els privilegis que necessita un perfil de treball (consulta, gestió, administració…) i aplicar el <strong>principi del mínim privilegi</strong>: cada usuari rep només el rol que necessita, i l'administració és més senzilla i menys propensa a errors.
+    </div></div>
+    <div class="ibox yellow"><div class="ibox-label">Els rols s'activen en connectar-se</div><div class="ibox-text">Els privilegis rebuts a través d'un rol s'activen quan l'usuari <strong>inicia sessió</strong>. Si se li assigna un rol mentre està connectat, ha de tornar a connectar-se perquè tingui efecte (o executar <code>SET ROLE rol;</code>). Rols predefinits d'Oracle: <code>CONNECT</code> (connectar-se), <code>RESOURCE</code> (crear taules, seqüències, procediments…) i <code>DBA</code> (administrador). Per a les pràctiques es recomana crear rols propis.</div></div>
+    <div class="demo"><div class="demo-label">Exemple 19 · Crear rols, omplir-los i assignar-los</div><pre class="sql-out" id="d19"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Els rols poden contenir privilegis de sistema (<code>CREATE TABLE</code>) i d'objecte (<code>SELECT ON professor.notes</code>). Un usuari té la suma dels privilegis que ha rebut directament i dels que li arriben pels seus rols. Revocar un privilegi d'un rol el treu a tots els usuaris que tenen el rol.</div></div></div>
+  </section>
+
+  <!-- SECCIÓ 5: DICCIONARI DE DADES -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">5</span><div><h2 class="sec-title">Consultar usuaris i privilegis al diccionari de dades</h2><p class="sec-sub">Criteri 2.7 · 2.8 — DBA_USERS, DBA_SYS_PRIVS, DBA_TAB_PRIVS, DBA_COL_PRIVS, DBA_ROLE_PRIVS</p></div></div>
+    <p class="lead">Les vistes <code>DBA_*</code> mostren la informació de tota la base de dades i les ha de consultar un administrador (<code>SYSTEM</code>). Les vistes <code>USER_*</code> mostren només el que afecta l'usuari connectat. Els noms es guarden en <strong>majúscules</strong>.</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Vista</th><th>Columnes principals</th><th>Informació</th></tr></thead>
+        <tbody>
+          <tr><td>DBA_USERS</td><td>USERNAME, ACCOUNT_STATUS, LOCK_DATE, CREATED</td><td class="desc">Usuaris i estat del compte (<code>OPEN</code>, <code>LOCKED</code>, <code>EXPIRED</code>…).</td></tr>
+          <tr><td>DBA_SYS_PRIVS</td><td>GRANTEE, PRIVILEGE, ADMIN_OPTION</td><td class="desc">Privilegis de sistema concedits a usuaris i rols.</td></tr>
+          <tr><td>DBA_TAB_PRIVS</td><td>GRANTEE, OWNER, TABLE_NAME, GRANTOR, PRIVILEGE, GRANTABLE</td><td class="desc">Privilegis d'objecte sobre l'objecte sencer (inclou qui els ha concedit).</td></tr>
+          <tr><td>DBA_COL_PRIVS</td><td>GRANTEE, OWNER, TABLE_NAME, COLUMN_NAME, PRIVILEGE</td><td class="desc">Privilegis concedits només sobre algunes columnes.</td></tr>
+          <tr><td>DBA_ROLE_PRIVS</td><td>GRANTEE, GRANTED_ROLE, ADMIN_OPTION</td><td class="desc">Rols assignats a cada usuari (o rol).</td></tr>
+          <tr><td>ROLE_SYS_PRIVS · ROLE_TAB_PRIVS</td><td>ROLE, PRIVILEGE (, OWNER, TABLE_NAME)</td><td class="desc">Privilegis de sistema i d'objecte que conté cada rol.</td></tr>
+          <tr><td>USER_SYS_PRIVS · USER_TAB_PRIVS · USER_ROLE_PRIVS</td><td>…</td><td class="desc">El mateix, però de l'usuari connectat.</td></tr>
+          <tr><td>SESSION_PRIVS · SESSION_ROLES</td><td>PRIVILEGE · ROLE</td><td class="desc">Privilegis i rols actius ara mateix a la sessió.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="demo"><div class="demo-label">Exemple 20 · Consultes al diccionari de dades</div><pre class="sql-out" id="d20"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Els privilegis que un usuari rep a través d'un rol <strong>no</strong> apareixen a <code>DBA_SYS_PRIVS</code> ni a <code>DBA_TAB_PRIVS</code> amb el nom de l'usuari, sinó amb el nom del rol: cal mirar també <code>DBA_ROLE_PRIVS</code>. La columna <code>GRANTOR</code> de <code>DBA_TAB_PRIVS</code> mostra qui ha concedit cada privilegi d'objecte i ajuda a entendre les revocacions en cascada.</div></div></div>
+  </section>
+
+  <!-- SECCIÓ 6: ERRORS -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">6</span><div><h2 class="sec-title">Errors habituals</h2><p class="sec-sub">Criteri 2.8 — Missatges que apareixen en treballar amb usuaris i privilegis</p></div></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Error</th><th>Causa habitual</th></tr></thead>
+        <tbody>
+          <tr><td>ORA-65096: invalid common user or role name</td><td class="desc">Falta <code>alter session set "_ORACLE_SCRIPT"=true;</code> a la sessió (Oracle 12c+).</td></tr>
+          <tr><td>ORA-01045: user lacks CREATE SESSION privilege</td><td class="desc">L'usuari existeix però no té <code>CREATE SESSION</code>.</td></tr>
+          <tr><td>ORA-01017: invalid username/password</td><td class="desc">Usuari o contrasenya incorrectes.</td></tr>
+          <tr><td>ORA-28000: the account is locked</td><td class="desc">El compte està bloquejat (<code>ACCOUNT LOCK</code>).</td></tr>
+          <tr><td>ORA-01031: insufficient privileges</td><td class="desc">L'usuari no té el privilegi de sistema necessari (per exemple, per concedir-lo sense <code>WITH ADMIN OPTION</code>).</td></tr>
+          <tr><td>ORA-00942: table or view does not exist</td><td class="desc">No té cap privilegi sobre l'objecte, o falta el prefix <code>esquema.</code>.</td></tr>
+          <tr><td>ORA-01950: no privileges on tablespace</td><td class="desc">El propietari de la taula no té quota al tablespace.</td></tr>
+          <tr><td>ORA-01940: cannot drop a user that is currently connected</td><td class="desc">Cal tancar les sessions de l'usuari abans d'eliminar-lo.</td></tr>
+          <tr><td>ORA-01922: CASCADE must be specified to drop</td><td class="desc">L'usuari té objectes: cal <code>DROP USER … CASCADE</code>.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -412,40 +517,123 @@
 
 <script>
 function colorSQL(t){
-  t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  t=t.replace(/(--[^\n]*)/g,'<span class="cmt">$1</span>');
+  // Els comentaris (--) es pinten a part perquè no s'hi ressaltin paraules clau
+  return t.split('\n').map(function(line){
+    var i=line.indexOf('--');
+    var code=i<0?line:line.slice(0,i), cmt=i<0?'':line.slice(i);
+    return colorCode(code)+(cmt?'<span class="cmt">'+escSQL(cmt)+'</span>':'');
+  }).join('\n');
+}
+function escSQL(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function colorCode(t){
+  t=escSQL(t);
   t=t.replace(/('[^']*')/g,'<span class="str">$1</span>');
   t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
-  t=t.replace(/\b(CREATE|GRANT|REVOKE|ON|TO|FROM|WITH|GRANT\s+OPTION|IDENTIFIED\s+BY|DEFAULT\s+TABLESPACE|TEMPORARY\s+TABLESPACE|ROLE|USER|CONNECT|RESOURCE|SELECT|INSERT|UPDATE|DELETE|EXECUTE|ALL|CASCADE\s+CONSTRAINTS)\b/gi,'<span class="kw">$1</span>');
+  t=t.replace(/\b(ALTER\s+SESSION|CREATE|ALTER|DROP|GRANT|REVOKE|ON|TO|FROM|WITH\s+ADMIN\s+OPTION|WITH\s+GRANT\s+OPTION|WITH|IDENTIFIED\s+BY|DEFAULT\s+TABLESPACE|TEMPORARY\s+TABLESPACE|QUOTA|ACCOUNT\s+LOCK|ACCOUNT\s+UNLOCK|ROLE|USER|VIEW|AS|SET|CASCADE|ANY|TABLE|SESSION|SELECT|INSERT|UPDATE|DELETE|EXECUTE|ALL|WHERE|AND|IN|TRUE)\b/gi,'<span class="kw">$1</span>');
   return t;
 }
 const SQLS={
-d11:`-- CREAR UN NOU USUARI (necessita privilegi DBA)
-CREATE USER alumne_daw
-IDENTIFIED BY password123
-DEFAULT TABLESPACE users
-TEMPORARY TABLESPACE temp;
+d16:`-- Executar abans de crear usuaris o rols (Oracle 21c, connectat com SYSTEM)
+ALTER SESSION SET "_ORACLE_SCRIPT" = TRUE;
 
--- ATORGAR privilegis de sistema
-GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW TO alumne_daw;
+-- Crear un usuari amb quota al tablespace USERS
+CREATE USER alumne1 IDENTIFIED BY Secret_1
+  DEFAULT TABLESPACE users
+  QUOTA 10M ON users;
 
--- ATORGAR privilegi sobre un objecte específic
-GRANT SELECT, INSERT ON hr.employees TO alumne_daw;
+-- Sense CREATE SESSION encara no es pot connectar (ORA-01045)
 
--- Permetre que alumne_daw pugui delegar el SELECT
-GRANT SELECT ON hr.departments TO alumne_daw WITH GRANT OPTION;
+-- Canviar la contrasenya
+ALTER USER alumne1 IDENTIFIED BY Secret_2;
 
--- CREAR UN ROL i assignar-li privilegis
-CREATE ROLE rol_consultes;
-GRANT SELECT ON hr.employees    TO rol_consultes;
-GRANT SELECT ON hr.departments  TO rol_consultes;
-GRANT SELECT ON hr.jobs         TO rol_consultes;
+-- Bloquejar i desbloquejar el compte
+ALTER USER alumne1 ACCOUNT LOCK;
+ALTER USER alumne1 ACCOUNT UNLOCK;
 
--- Assignar el rol a un usuari
-GRANT rol_consultes TO alumne_daw;
+-- Eliminar l'usuari i tots els objectes del seu esquema
+DROP USER alumne1 CASCADE;`,
+d17:`-- Un sol GRANT: diversos privilegis a diversos usuaris
+GRANT CREATE SESSION, CREATE TABLE TO alumne1, alumne2;
 
--- REVOCAR un privilegi
-REVOKE INSERT ON hr.employees FROM alumne_daw;`
+-- coordinador podrà concedir CREATE SESSION a altres usuaris
+GRANT CREATE SESSION TO coordinador WITH ADMIN OPTION;
+
+-- Connectats com a coordinador:
+GRANT CREATE SESSION TO alumne2;
+
+-- Connectats com a SYSTEM: revocar-lo a coordinador
+REVOKE CREATE SESSION FROM coordinador;
+-- alumne2 CONSERVA el privilegi (no hi ha revocació en cascada)
+
+-- Permetre eliminar taules d'altres esquemes
+GRANT DROP ANY TABLE TO coordinador;`,
+d18:`-- Connectats com a professor (propietari de la taula notes)
+GRANT SELECT, INSERT ON notes TO alumne1;
+
+-- Connectats com a SYSTEM: cal indicar l'esquema
+GRANT SELECT ON professor.notes TO alumne2;
+
+-- Privilegi només sobre algunes columnes (INSERT, UPDATE o REFERENCES)
+GRANT UPDATE (nota, comentari) ON professor.notes TO alumne1;
+
+-- SELECT d'algunes columnes: a través d'una vista
+CREATE VIEW professor.v_notes_publiques AS
+    SELECT alumne_id, nota FROM professor.notes;
+GRANT SELECT ON professor.v_notes_publiques TO alumne3;
+
+-- alumne1 podrà concedir el SELECT a altres usuaris
+GRANT SELECT ON professor.notes TO alumne1 WITH GRANT OPTION;
+
+-- Connectats com a alumne1:
+GRANT SELECT ON professor.notes TO alumne3;
+
+-- Connectats com a professor: revocar-lo a alumne1
+REVOKE SELECT ON notes FROM alumne1;
+-- alumne3 PERD el SELECT que li havia donat alumne1 (cascada)`,
+d19:`-- Crear rols
+CREATE ROLE rol_lectura;
+CREATE ROLE rol_gestio;
+
+-- Privilegis de sistema i d'objecte dins dels rols
+GRANT CREATE TABLE, CREATE VIEW TO rol_gestio;
+GRANT SELECT ON professor.notes TO rol_lectura;
+GRANT INSERT, UPDATE ON professor.notes TO rol_gestio;
+
+-- Assignar els rols als usuaris (actius a la propera connexió)
+GRANT rol_lectura TO alumne1, alumne2;
+GRANT rol_gestio TO alumne2;
+
+-- Treure un privilegi del rol i un rol a un usuari
+REVOKE UPDATE ON professor.notes FROM rol_gestio;
+REVOKE rol_gestio FROM alumne2;
+
+-- Eliminar el rol
+DROP ROLE rol_gestio;`,
+d20:`-- Estat dels comptes d'usuari
+SELECT username, account_status, lock_date
+FROM   dba_users
+WHERE  username IN ('ALUMNE1', 'ALUMNE2');
+
+-- Privilegis de sistema d'un usuari o d'un rol
+SELECT grantee, privilege, admin_option
+FROM   dba_sys_privs
+WHERE  grantee = 'COORDINADOR';
+
+-- Privilegis d'objecte sobre una taula (qui els té i qui els ha donat)
+SELECT grantee, grantor, privilege, grantable
+FROM   dba_tab_privs
+WHERE  owner = 'PROFESSOR' AND table_name = 'NOTES';
+
+-- Privilegis de columna
+SELECT grantee, column_name, privilege
+FROM   dba_col_privs
+WHERE  table_name = 'NOTES';
+
+-- Rols de cada usuari i privilegis de cada rol
+SELECT grantee, granted_role FROM dba_role_privs WHERE grantee = 'ALUMNE2';
+SELECT role, privilege       FROM role_sys_privs WHERE role = 'ROL_GESTIO';
+SELECT role, owner, table_name, privilege
+FROM   role_tab_privs WHERE role = 'ROL_LECTURA';`
 };
 Object.keys(SQLS).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=colorSQL(SQLS[id]); });
 
