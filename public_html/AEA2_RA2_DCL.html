@@ -174,7 +174,10 @@
       <table class="tbl">
         <thead><tr><th>Sintaxi</th><th>Què fa</th></tr></thead>
         <tbody>
-          <tr><td>CREATE USER usuari IDENTIFIED BY contrasenya<br>&nbsp;&nbsp;[DEFAULT TABLESPACE ts] [QUOTA {n M | UNLIMITED} ON ts];</td><td class="desc">Crea l'usuari. Un usuari nou <strong>no es pot connectar</strong> fins que no rep el privilegi <code>CREATE SESSION</code>.</td></tr>
+          <tr><td>CREATE USER usuari IDENTIFIED BY contrasenya<br>&nbsp;&nbsp;[DEFAULT TABLESPACE ts] [QUOTA {n M | UNLIMITED} ON ts];</td><td class="desc">Crea l'usuari. Un usuari nou <strong>no es pot connectar</strong> fins que no rep el privilegi <code>CREATE SESSION</code>.<br>
+            <strong>Opcions:</strong> un <em>tablespace</em> és l'espai d'emmagatzematge on Oracle guarda físicament les dades (per exemple <code>USERS</code>).<br>
+            · <code>DEFAULT TABLESPACE ts</code>: tablespace on es guardaran, per defecte, les taules i els índexs que creï l'usuari. Si no s'indica, s'usa el de la base de dades (normalment <code>USERS</code>).<br>
+            · <code>QUOTA 10M ON ts</code>: espai màxim que l'usuari pot ocupar en aquest tablespace (aquí, 10 megabytes). <code>QUOTA UNLIMITED ON ts</code>: sense límit. Sense quota, l'usuari pot crear taules però no hi pot guardar files.</td></tr>
           <tr><td>ALTER USER usuari IDENTIFIED BY nova_contrasenya;</td><td class="desc">Canvia la contrasenya.</td></tr>
           <tr><td>ALTER USER usuari ACCOUNT {LOCK | UNLOCK};</td><td class="desc">Bloqueja o desbloqueja el compte. Un usuari bloquejat no es pot connectar (error <strong>ORA-28000</strong>), però conserva els objectes i els privilegis.</td></tr>
           <tr><td>ALTER USER usuari QUOTA {n M | UNLIMITED} ON ts;</td><td class="desc">Espai que pot ocupar al tablespace. Sense quota, l'usuari pot crear una taula però no hi pot inserir files (error <strong>ORA-01950</strong>).</td></tr>
