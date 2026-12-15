@@ -260,7 +260,7 @@ SALARY                   NUMBER(9,2)</pre><p>Els apartats següents fan referèn
     </div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">6</div><div><div class="ex-name">Exercici 6</div></div></div>
-      <div class="ex-enunciat"><p>Escriviu una sentència <code>INSERT</code> en un fitxer de script reutilitzable per carregar les files restants a la taula <code>MY_EMPLOYEE</code>. L'script ha de demanar el valor de totes les columnes (<code>ID</code>, <code>LAST_NAME</code>, <code>FIRST_NAME</code>, <code>USERID</code> i <code>SALARY</code>).</p></div>
+      <div class="ex-enunciat"><p>Escriviu una sentència <code>INSERT</code> en un fitxer de script reutilitzable, anomenat <code>lab_09_06.sql</code>, per carregar les files restants a la taula <code>MY_EMPLOYEE</code>. L'script ha de demanar el valor de totes les columnes (<code>ID</code>, <code>LAST_NAME</code>, <code>FIRST_NAME</code>, <code>USERID</code> i <code>SALARY</code>).</p></div>
     </div>
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">7</div><div><div class="ex-name">Exercici 7</div></div></div>
@@ -355,6 +355,19 @@ SALARY                   NUMBER(9,2)</pre><p>Els apartats següents fan referèn
     <div class="exercise">
       <div class="ex-head"><div class="ex-num">23</div><div><div class="ex-name">Exercici 23</div></div></div>
       <div class="ex-enunciat"><p>Confirmeu els canvis.</p></div>
+    </div>
+    <div class="subhead">Generar el USERID automàticament</div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">24</div><div><div class="ex-name">Exercici 24</div></div></div>
+      <div class="ex-enunciat"><p>Modifiqueu l'script <code>lab_09_06.sql</code> perquè el <code>USERID</code> es generi automàticament concatenant la primera lletra del nom i els set primers caràcters del cognom. El <code>USERID</code> generat ha d'estar en minúscules. Per tant, l'script no ha de demanar el <code>USERID</code>. Deseu l'script en un fitxer anomenat <code>lab_09_24.sql</code>.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">25</div><div><div class="ex-name">Exercici 25</div></div></div>
+      <div class="ex-enunciat"><p>Executeu l'script <code>lab_09_24.sql</code> per inserir el registre següent:</p><div class="inst-wrap"><table class="inst"><tr><th>ID</th><th>LAST_NAME</th><th>FIRST_NAME</th><th>USERID</th><th>SALARY</th></tr><tr><td>6</td><td>Anthony</td><td>Mark</td><td>manthony</td><td>1230</td></tr></table></div></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">26</div><div><div class="ex-name">Exercici 26</div></div></div>
+      <div class="ex-enunciat"><p>Comproveu que s'ha afegit la fila nova amb el <code>USERID</code> correcte.</p></div>
     </div>
   </div>
 
