@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEA3 · Tipus de dades composts — MP0484 Bases de dades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#f7f5f0; --card:#ffffff; --ink:#1c1917; --ink-2:#57534e; --ink-3:#a8a29e;
+      --border:#e7e5e4; --accent:#9a3412; --accent-mid:#c2410c; --accent-bg:#fff7ed; --accent-bdr:#fed7aa;
+      --blue:#1e40af; --blue-bg:#eff6ff; --blue-bdr:#bfdbfe;
+      --green:#166534; --green-bg:#f0fdf4; --green-bdr:#bbf7d0;
+      --red:#991b1b; --red-bg:#fef2f2; --red-bdr:#fecaca;
+      --yellow:#713f12; --yellow-bg:#fefce8; --yellow-bdr:#fef08a;
+      --purple:#5b21b6; --purple-bg:#f5f3ff; --purple-bdr:#ddd6fe;
+      --code-bg:#1e293b; --code-text:#e2e8f0; --r:10px; --r-sm:6px;
+    }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; font-size:16px; }
+    .wrap { max-width:860px; margin:0 auto; padding:0 24px 80px; }
+    /* HEADER */
+    .page-header { padding:48px 0 36px; border-bottom:1.5px solid var(--border); margin-bottom:52px; }
+    .meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .badge { font-size:11px; font-weight:600; padding:3px 11px; border-radius:20px; letter-spacing:.05em; text-transform:uppercase; }
+    .b-course { background:var(--ink); color:#fff; }
+    .b-ra { background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); }
+    .b-act { background:var(--accent-mid); color:#fff; }
+    .b-new { background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .page-title { font-family:'DM Serif Display',Georgia,serif; font-size:clamp(2rem,5vw,2.8rem); line-height:1.15; margin-bottom:10px; }
+    .page-sub { font-size:17px; color:var(--ink-2); margin-bottom:24px; }
+    .obj-box { display:flex; gap:14px; align-items:flex-start; background:var(--accent-bg); border:1px solid var(--accent-bdr); border-radius:var(--r); padding:18px 22px; }
+    .obj-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+    .obj-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-mid); margin-bottom:4px; }
+    .obj-text { font-size:14px; color:var(--ink-2); }
+    /* NAV INDEX */
+    .toc { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 24px; margin-bottom:52px; }
+    .toc-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); margin-bottom:14px; }
+    .toc-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; }
+    .toc-item { font-size:13px; color:var(--blue); text-decoration:none; padding:3px 0; display:flex; align-items:center; gap:6px; }
+    .toc-item:hover { color:var(--accent); }
+    .toc-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); min-width:20px; }
+    @media (max-width:600px){ .toc-grid { grid-template-columns:1fr; } }
+    /* PART DIVIDER */
+    .part-divider { background:var(--ink); color:#fff; border-radius:var(--r); padding:20px 28px; margin:60px 0 40px; display:flex; align-items:center; gap:16px; }
+    .part-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#a8a29e; }
+    .part-title { font-family:'DM Serif Display',serif; font-size:1.4rem; margin-top:2px; }
+    .part-icon { font-size:2rem; }
+    /* SECTIONS */
+    .section { margin-bottom:60px; }
+    .sec-head { display:flex; align-items:flex-start; gap:16px; margin-bottom:28px; }
+    .sec-num { font-family:'DM Serif Display',serif; font-size:3rem; color:var(--border); line-height:1; flex-shrink:0; user-select:none; }
+    .sec-title { font-family:'DM Serif Display',Georgia,serif; font-size:1.5rem; line-height:1.3; }
+    .sec-sub { font-size:13px; color:var(--ink-3); margin-top:3px; }
+    .lead { font-size:14px; color:var(--ink-2); margin-bottom:18px; line-height:1.6; }
+    .lead code, p code, li code, td code { font-family:'JetBrains Mono',monospace; font-size:12px; background:var(--accent-bg); padding:1px 6px; border-radius:3px; color:var(--accent); }
+    /* IBOXES */
+    .ibox { border-radius:var(--r); padding:16px 20px; margin-bottom:20px; }
+    .ibox-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .ibox-text { font-size:14px; line-height:1.65; }
+    .ibox.blue { background:var(--blue-bg); border:1px solid var(--blue-bdr); }
+    .ibox.green { background:var(--green-bg); border:1px solid var(--green-bdr); }
+    .ibox.yellow { background:var(--yellow-bg); border:1px solid var(--yellow-bdr); }
+    .ibox.red { background:var(--red-bg); border:1px solid var(--red-bdr); }
+    .ibox.purple { background:var(--purple-bg); border:1px solid var(--purple-bdr); }
+    .ibox.blue .ibox-label, .ibox.blue .ibox-text { color:var(--blue); }
+    .ibox.green .ibox-label, .ibox.green .ibox-text { color:var(--green); }
+    .ibox.yellow .ibox-label, .ibox.yellow .ibox-text { color:var(--yellow); }
+    .ibox.red .ibox-label, .ibox.red .ibox-text { color:var(--red); }
+    .ibox.purple .ibox-label, .ibox.purple .ibox-text { color:var(--purple); }
+    .ibox code { background:#ffffffaa; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 6px; border-radius:3px; }
+    /* CODE */
+    .demo { margin-bottom:24px; }
+    .demo-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-3); margin-bottom:8px; }
+    .sql-out { font-family:'JetBrains Mono',monospace; font-size:13px; background:var(--code-bg); color:var(--code-text); padding:16px 20px; border-radius:var(--r-sm); line-height:1.85; white-space:pre; margin:0; overflow-x:auto; }
+    .exp-box { background:var(--accent-bg); border:1px solid var(--accent-bdr); border-left:3px solid var(--accent-mid); border-radius:0 var(--r-sm) var(--r-sm) 0; padding:13px 16px; margin-top:10px; }
+    .exp-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent-mid); margin-bottom:5px; }
+    .exp-text { font-size:13px; color:var(--ink-2); line-height:1.6; }
+    .exp-text code { background:#fff; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 5px; border-radius:3px; }
+    /* PL/SQL colors */
+    .kw  { color:#fbbf24; font-weight:500; }
+    .fn  { color:#a78bfa; }
+    .str { color:#4ade80; }
+    .num { color:#f472b6; }
+    .cmt { color:#64748b; font-style:italic; }
+    .typ { color:#38bdf8; }
+    /* TABLE */
+    .tbl-wrap { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; margin-bottom:20px; }
+    .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+    .tbl th { text-align:left; padding:9px 14px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); border-bottom:1.5px solid var(--border); background:#fafaf8; }
+    .tbl td { padding:9px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .tbl tr:last-child td { border-bottom:none; }
+    .tbl td.mono { font-family:'JetBrains Mono',monospace; font-size:12px; }
+    .tbl td.desc { font-size:13px; }
+    /* BLOCK DIAGRAM */
+    .block-diagram { display:grid; grid-template-columns:1fr; gap:0; margin:16px 0 20px; border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; }
+    .block-part { padding:10px 16px; font-family:'JetBrains Mono',monospace; font-size:12px; border-bottom:1px dashed var(--border); }
+    .block-part:last-child { border-bottom:none; }
+    .block-part.mandatory { background:var(--blue-bg); color:var(--blue); }
+    .block-part.optional { background:#fafaf8; color:var(--ink-2); }
+    .block-part .tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px; }
+    /* CMP GRID */
+    .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+    .cmp { background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px; }
+    .cmp h4 { font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--accent); margin-bottom:8px; }
+    .cmp p { font-size:12px; color:var(--ink-2); line-height:1.5; }
+    @media (max-width:600px){ .cmp-grid { grid-template-columns:1fr; } }
+    /* EXERCICIS */
+    .ex-block-head { background:var(--ink); color:#fff; border-radius:var(--r) var(--r) 0 0; padding:22px 28px; margin-top:56px; }
+    .ex-block-title { font-family:'DM Serif Display',serif; font-size:1.5rem; margin-bottom:4px; }
+    .ex-block-sub { font-size:13px; color:#a8a29e; }
+    .ex-block-body { background:var(--card); border:1px solid var(--border); border-top:none; border-radius:0 0 var(--r) var(--r); padding:28px; }
+    .exercise { margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .exercise:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .ex-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+    .ex-num { min-width:30px; height:30px; background:var(--accent-mid); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; margin-top:2px; }
+    .ex-name { font-weight:600; font-size:15px; color:var(--ink); }
+    .ex-level { font-size:12px; color:var(--ink-3); margin-top:2px; }
+    .ex-intro { font-size:13px; color:var(--ink-2); margin-bottom:16px; }
+    .qi { padding:14px 16px; border-radius:var(--r-sm); border:1px solid var(--border); background:#fafaf9; margin-bottom:10px; }
+    .qi-text { font-size:14px; margin-bottom:10px; color:var(--ink); }
+    .qi-opts { display:flex; gap:8px; flex-wrap:wrap; }
+    .qi-btn { padding:6px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); background:#fff; cursor:pointer; font-size:13px; font-family:'DM Sans',sans-serif; color:var(--ink-2); transition:border-color .12s,background .12s; }
+    .qi-btn:hover:not(:disabled) { border-color:var(--ink); color:var(--ink); }
+    .qi-btn:disabled { cursor:default; }
+    .qi-btn.ok { background:var(--green-bg); border-color:var(--green-bdr); color:var(--green); }
+    .qi-btn.fail { background:var(--red-bg); border-color:var(--red-bdr); color:var(--red); }
+    .qi-fb { font-size:12px; margin-top:10px; padding:7px 11px; border-radius:var(--r-sm); display:none; }
+    .qi-fb.ok { display:block; background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .qi-fb.fail { display:block; background:var(--red-bg); color:var(--red); border:1px solid var(--red-bdr); }
+    .ri { border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; margin-bottom:12px; }
+    .ri-q { padding:14px 18px; background:#fafaf9; }
+    .ri-q-text { font-size:14px; color:var(--ink); margin-bottom:4px; }
+    .ri-btn { display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:6px 15px; border:1.5px solid var(--accent-bdr); border-radius:var(--r-sm); background:var(--accent-bg); color:var(--accent); cursor:pointer; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:600; transition:background .12s,color .12s,border-color .12s; }
+    .ri-btn:hover { background:var(--accent-mid); color:#fff; border-color:var(--accent-mid); }
+    .ri-ans { display:none; padding:16px 18px; background:var(--accent-bg); border-top:1px solid var(--accent-bdr); }
+    .ri-ans.show { display:block; }
+    .ri-ans-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin-bottom:8px; }
+    .ri-note { font-size:13px; color:var(--ink-2); margin-top:10px; line-height:1.55; }
+
+    /* NAVEGACIÓ */
+    .crumbs { font-size:13px; color:var(--ink-3); padding-top:28px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .crumbs a { color:var(--blue); text-decoration:none; }
+    .crumbs a:hover { color:var(--accent); }
+    .crumbs .sep { color:var(--ink-3); }
+    .page-header.compact { padding-top:20px; }
+    .b-part { background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-bdr); }
+    .pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:48px; }
+    .pager a { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:14px 18px; text-decoration:none; color:var(--ink); transition:border-color .15s; }
+    .pager a:hover { border-color:var(--accent); }
+    .pager .pl { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); }
+    .pager .pt { font-size:14px; font-weight:600; }
+    .pager .next { text-align:right; grid-column:2; }
+    @media (max-width:600px){ .pager { grid-template-columns:1fr; } .pager .next { grid-column:1; } }
+    /* FITXES */
+    .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:20px 22px 16px; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; transition:border-color .15s,box-shadow .15s; }
+    .card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    .card-header { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .card-num { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; background:var(--accent-bg); color:var(--accent); border:1px solid var(--accent-bdr); padding:2px 8px; border-radius:4px; }
+    .card-tag { font-size:11px; background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); padding:2px 7px; border-radius:4px; font-weight:500; }
+    .card-title { font-weight:600; font-size:16px; margin-bottom:6px; }
+    .card-text { font-size:13px; color:var(--ink-2); flex:1; line-height:1.55; margin-bottom:14px; }
+    .card-text code { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--accent-bg); padding:1px 5px; border-radius:3px; color:var(--accent); }
+    .card-foot { display:flex; justify-content:space-between; font-size:12px; gap:8px; }
+    .card-foot .crit { color:var(--ink-3); }
+    .card-foot .go { color:var(--accent); font-weight:600; white-space:nowrap; }
+    .cards.two { grid-template-columns:1fr 1fr; }
+    @media (max-width:640px){ .cards.two { grid-template-columns:1fr; } }
+    .card.big { padding:26px 28px 20px; }
+    .card.big .card-icon { font-size:2rem; margin-bottom:8px; }
+    .card.big .card-title { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.45rem; }
+    .card-list { list-style:none; margin:0 0 16px; font-size:13px; color:var(--ink-2); }
+    .card-list li { padding:3px 0; border-bottom:1px dashed var(--border); }
+    .card-list li:last-child { border-bottom:none; }
+    .card-list .n { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); margin-right:6px; }
+    /* EXERCICIS WIKI */
+    .ex-part { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.25rem; color:var(--ink); margin:8px 0 14px; padding-bottom:6px; border-bottom:2px solid var(--accent-bdr); }
+    .ex-part:not(:first-child) { margin-top:40px; }
+    .ex-sub { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin:22px 0 10px; }
+    .ex-intro-w { font-size:14px; color:var(--ink-2); margin-bottom:22px; }
+    .exercise.wex { margin-bottom:26px; padding-bottom:26px; }
+    .ex-body { flex:1; min-width:0; }
+    .wl { font-size:14px; color:var(--ink); margin-bottom:6px; line-height:1.6; overflow-wrap:anywhere; }
+    .ex-head > div:last-child { min-width:0; }
+    .wl.l1 { padding-left:16px; } .wl.l2 { padding-left:34px; } .wl.l3 { padding-left:52px; }
+    .wl.bul::before { content:'•'; color:var(--accent-mid); margin-right:8px; }
+    .wpre { font-family:'JetBrains Mono',monospace; font-size:12.5px; background:#f5f5f4; color:var(--ink); border:1px solid var(--border); padding:12px 16px; border-radius:var(--r-sm); line-height:1.6; white-space:pre; overflow-x:auto; margin:8px 0 12px; }
+    .wfig { margin:10px 0 14px; }
+    .wfig img { width:100%; height:auto; border:1px solid var(--border); border-radius:var(--r-sm); background:#fff; display:block; }
+    .src-note { font-size:12px; color:var(--ink-3); margin-top:-8px; margin-bottom:22px; }
+    .src-note a { color:var(--blue); }
+    @media (max-width:600px){ .wex .ex-head { gap:10px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Inici</a> <span class="sep">›</span> <a href="AEA3_RA5_PLSQL.html">Extensió procedimental SQL</a> <span class="sep">›</span> <a href="AEA3_RA5_PLSQL_fonaments.html">Conceptes fonamentals</a> <span class="sep">›</span> <span>Tema 5</span></nav>
+
+  <header class="page-header compact">
+    <div class="meta-row">
+      <span class="badge b-course">DAW · MP0484 Bases de dades</span>
+      <span class="badge b-ra">AEA3 · RA5</span>
+      <span class="badge b-part">🧱 Conceptes fonamentals</span>
+      <span class="badge b-new">Tema 5</span>
+    </div>
+    <h1 class="page-title">Tipus de dades composts</h1>
+    <p class="page-sub">Registres (<code>RECORD</code>, <code>%ROWTYPE</code>) i col·leccions <code>INDEX BY</code> (matrius associatives).</p>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-title">Contingut d'aquest tema</div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#s5"><span class="toc-num">5</span>Teoria i exemples</a>
+      <a class="toc-item" href="#ex"><span class="toc-num">★</span>Exercicis del tema (3)</a>
+    </div>
+  </nav>
+
+  <!-- TEORIA -->
+  <section class="section" id="s5">
+    <div class="sec-head">
+      <span class="sec-num">5</span>
+      <div>
+        <h2 class="sec-title">Tipus de dades composts</h2>
+        <p class="sec-sub">Criteri 5.4 — RECORD i col·leccions INDEX BY</p>
+      </div>
+    </div>
+    <p class="lead">PL/SQL ofereix tipus de dades que poden contenir múltiples valors: els <strong>RECORD</strong> (similars als registres d'una taula) i les <strong>col·leccions</strong> (similars als arrays).</p>
+
+    <div class="demo">
+      <div class="demo-label">Exemple 8 · RECORD i matrices associatives (INDEX BY)</div>
+      <pre class="sql-out" id="e8"></pre>
+      <div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">
+        Un <code>RECORD</code> definit per l'usuari agrupa camps de tipus heterogenis: ideal per representar una fila de dades sense usar <code>%ROWTYPE</code>. Una <strong>matriu associativa</strong> (<code>TABLE OF ... INDEX BY</code>) és com un diccionari: accés per clau numèrica o de text. Mètodes útils: <code>.COUNT</code>, <code>.FIRST</code>, <code>.LAST</code>, <code>.EXISTS(i)</code>, <code>.DELETE(i)</code>.
+      </div></div>
+    </div>
+  </section>
+
+  <!-- EXERCICIS -->
+  <div class="ex-block-head" id="ex">
+    <h2 class="ex-block-title">Exercicis del tema</h2>
+    <p class="ex-block-sub">3 exercicis · criteri 5.4</p>
+  </div>
+  <div class="ex-block-body">
+    <p class="src-note">Font: wiki del mòdul — <a href="https://wikiserver.infomerce.es/index.php/M2_-_Bases_de_dades_/_Exercicis_UF3:_PL-SQL" target="_blank" rel="noopener">Exercicis UF3: PL-SQL</a>.</p>
+    <h3 class="ex-part">A. Treballar amb tipus de dades compostes</h3>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">1</div><div class="ex-body">
+        <p class="wl">Escriu un bloc PL/SQL per imprimir informació sobre un país determinat.</p>
+        <p class="wl l1">a) Declara una variable v_countryid. Assigna-li CA a v_countryid.</p>
+        <p class="wl l1">b) En la secció de declaracions, utilitza l'atribut %ROWTYPE i declara la variable v_countryid_record del tipus countries.</p>
+        <p class="wl l1">c) En la secció executable, obté tota la informació de la taula countries mitjançant v_countryid. Mostra la informació seleccionada sobre el país. la sortida d'exemple és la següent:</p>
+        <figure class="wfig"><img src="img/plsql/M2UF3_TDC_1.png" alt="Tipus de dades compostes" style="max-width:450px" loading="lazy"></figure>
+        <p class="wl l1">d) Executa el bloc PL/SQL pels països amb els identificadors DE, UK i US.</p>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">2</div><div class="ex-body">
+        <p class="wl">Crea un bloc PL/SQL per recuperar els noms d'alguns departaments de la taula departments e imprimir el nom de cada departament en la pantalla, incorporant una matriu associativa. Guarda el script com lab_06_02_soln.sql.</p>
+        <p class="wl l1">a) Declare una taula INDEX BY dept_table_type del tipus departments.department_name. Declara una variable my_dept_table del tipus dept_table_type per emmagatzema temporalment els noms dels departaments.</p>
+        <p class="wl l1">b) Declara dues variables: f_loop_count i v_deptno del tipus NUMBER. Assigna 10 a f_loop_count i 0 a v_deptno.</p>
+        <p class="wl l1">c) Amb un bucle, recupera els noms de 10 departaments i emmagatzema'ls en la matriu associativa. Comença pel department_id 10. Augmentav_deptno en 10 per a cada interacció de bucle. La següent taula mostra els valors department_id per als que cal recuperar department_name.</p>
+        <figure class="wfig"><img src="img/plsql/M2UF3_TDC_2.png" alt="Tipus de dades compostes" style="max-width:450px" loading="lazy"></figure>
+        <p class="wl l1">d) Si utilitzes un altre bucle, pots recuperar els noms dels departaments de la matriu associativa i mostrar-los.</p>
+        <p class="wl l1">e) Executa i guarda el script com a lab_06_02_soln.sql. La sortida és la segúent:</p>
+        <figure class="wfig"><img src="img/plsql/M2UF3_TDC_3.png" alt="Tipus de dades compostes" style="max-width:200px" loading="lazy"></figure>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">3</div><div class="ex-body">
+        <p class="wl">Modifica el bloc creat en la Pràctica 2 per recuperar tota la informació de cada departament de la taula departments i mostra-la. Utilitza una matriu associativa amb el mètode de taula de registres INDEX BY.</p>
+        <p class="wl l1">a) Carga el script lab_06_02_soln.sql.</p>
+        <p class="wl l1">b) Has declarat que la matriu associativa sigui del tipus departments.department_name. Modifica la declaració de la matriu associativa per emmagatzemar temporalment el número, el nom i la ubicació de tots els departaments. Utilitza l'atribut %ROWTYPE.</p>
+        <p class="wl l1">c) Modifica la sentència SELECT per recuperar tota la informació del departament que està en la taula departments i emmagatzemar-la en la matriu associativa.</p>
+        <p class="wl l1">d) Si utilitzes un altre bucle, pots recuperar la informació dels departaments de la matriu associativa i mostrar-la.</p>
+        <p class="wl l1">La sortida d'exemple és la següent:</p>
+        <figure class="wfig"><img src="img/plsql/M2UF3_TDC_4.png" alt="Tipus de dades compostes" style="max-width:550px" loading="lazy"></figure>
+      </div></div>
+    </div>
+  </div>
+
+  <nav class="pager">
+    <a class="prev" href="AEA3_RA5_PLSQL_T4_cursors.html"><div class="pl">← Tema anterior</div><div class="pt">4. Cursors explícits</div></a>
+    <a class="next" href="AEA3_RA5_PLSQL_T6_excepcions.html"><div class="pl">Tema següent →</div><div class="pt">6. Gestió d'excepcions</div></a>
+  </nav>
+
+</div><!-- /wrap -->
+<script>
+/* ── Colorejador PL/SQL (comentaris i cadenes es tokenitzen junts) ── */
+function colorPL(src){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return src.split(/(--[^\n]*|'[^'\n]*')/).map((t,i)=>{
+    if(i%2) return t.startsWith('--')?'<span class="cmt">'+esc(t)+'</span>':'<span class="str">'+esc(t)+'</span>';
+    t=esc(t);
+    t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
+    t=t.replace(/\b(DECLARE|BEGIN|END|EXCEPTION|IS|AS|RETURN|RETURNS|CREATE\s+OR\s+REPLACE|CREATE|REPLACE|PROCEDURE|FUNCTION|PACKAGE\s+BODY|PACKAGE|TRIGGER|CURSOR|TYPE|RECORD|TABLE|INDEX\s+BY|IF|THEN|ELSIF|ELSE|END\s+IF|CASE|WHEN|END\s+CASE|LOOP|EXIT\s+WHEN|EXIT|END\s+LOOP|WHILE|FOR|IN|REVERSE|CONTINUE|RAISE|RAISE_APPLICATION_ERROR|PRAGMA|EXCEPTION_INIT|SELECT|FROM|WHERE|AND|OR|NOT|INTO|INSERT|UPDATE|DELETE|SET|VALUES|COMMIT|ROLLBACK|SAVEPOINT|NULL|TRUE|FALSE|BEFORE|AFTER|INSTEAD\s+OF|FOR\s+EACH\s+ROW|OF|ON|OPEN|FETCH|CLOSE|EXECUTE|DROP|ALTER|ENABLE|DISABLE|CONSTANT|NOT\s+NULL|DEFAULT|OUT|IN\s+OUT)\b/gi,'<span class="kw">$1</span>');
+    t=t.replace(/\b(VARCHAR2|NUMBER|DATE|BOOLEAN|CHAR|INTEGER|PLS_INTEGER|BINARY_INTEGER|CLOB|BLOB|ROWTYPE|TYPE|%TYPE|%ROWTYPE|%FOUND|%NOTFOUND|%ROWCOUNT|%ISOPEN)\b/gi,'<span class="typ">$1</span>');
+    t=t.replace(/\b(DBMS_OUTPUT\.PUT_LINE|DBMS_OUTPUT\.PUT|DBMS_OUTPUT\.NEW_LINE|SQLERRM|SQLCODE|NVL|TO_CHAR|TO_DATE|TO_NUMBER|SYSDATE|ROUND|TRUNC|UPPER|LOWER|LENGTH|SUBSTR|MOD|COUNT|SUM|AVG|MAX|MIN|NEXT_DAY|ADD_MONTHS)\b/gi,'<span class="fn">$1</span>');
+    return t;
+  }).join('');
+}
+
+const CODES={
+e8:`DECLARE
+  -- Definir un tipus RECORD personalitzat
+  TYPE t_empleat IS RECORD (
+    nom       VARCHAR2(50),
+    salari    NUMBER,
+    dept_nom  VARCHAR2(50)
+  );
+
+  -- Variable del tipus RECORD
+  v_emp  t_empleat;
+
+  -- Matriu associativa: llista de noms indexada per NUMBER
+  TYPE t_llista IS TABLE OF VARCHAR2(100) INDEX BY PLS_INTEGER;
+  v_noms t_llista;
+BEGIN
+  -- Omplir el RECORD
+  SELECT e.last_name, e.salary, d.department_name
+  INTO   v_emp.nom, v_emp.salari, v_emp.dept_nom
+  FROM   employees e JOIN departments d
+         ON e.department_id = d.department_id
+  WHERE  e.employee_id = 100;
+
+  DBMS_OUTPUT.PUT_LINE(v_emp.nom || ' / ' || v_emp.dept_nom);
+
+  -- Omplir la matriu associativa
+  v_noms(1) := 'Anna';
+  v_noms(2) := 'Joan';
+  v_noms(3) := 'Maria';
+
+  -- Recórrer amb FOR
+  FOR i IN v_noms.FIRST .. v_noms.LAST LOOP
+    DBMS_OUTPUT.PUT_LINE(i || ': ' || v_noms(i));
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Total elements: ' || v_noms.COUNT);
+END;
+/`
+};
+Object.keys(CODES).forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.innerHTML=colorPL(CODES[id]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEA3 · Desenvolupament d'unitats de programa — MP0484 Bases de dades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#f7f5f0; --card:#ffffff; --ink:#1c1917; --ink-2:#57534e; --ink-3:#a8a29e;
+      --border:#e7e5e4; --accent:#9a3412; --accent-mid:#c2410c; --accent-bg:#fff7ed; --accent-bdr:#fed7aa;
+      --blue:#1e40af; --blue-bg:#eff6ff; --blue-bdr:#bfdbfe;
+      --green:#166534; --green-bg:#f0fdf4; --green-bdr:#bbf7d0;
+      --red:#991b1b; --red-bg:#fef2f2; --red-bdr:#fecaca;
+      --yellow:#713f12; --yellow-bg:#fefce8; --yellow-bdr:#fef08a;
+      --purple:#5b21b6; --purple-bg:#f5f3ff; --purple-bdr:#ddd6fe;
+      --code-bg:#1e293b; --code-text:#e2e8f0; --r:10px; --r-sm:6px;
+    }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; font-size:16px; }
+    .wrap { max-width:860px; margin:0 auto; padding:0 24px 80px; }
+    /* HEADER */
+    .page-header { padding:48px 0 36px; border-bottom:1.5px solid var(--border); margin-bottom:52px; }
+    .meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .badge { font-size:11px; font-weight:600; padding:3px 11px; border-radius:20px; letter-spacing:.05em; text-transform:uppercase; }
+    .b-course { background:var(--ink); color:#fff; }
+    .b-ra { background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); }
+    .b-act { background:var(--accent-mid); color:#fff; }
+    .b-new { background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .page-title { font-family:'DM Serif Display',Georgia,serif; font-size:clamp(2rem,5vw,2.8rem); line-height:1.15; margin-bottom:10px; }
+    .page-sub { font-size:17px; color:var(--ink-2); margin-bottom:24px; }
+    .obj-box { display:flex; gap:14px; align-items:flex-start; background:var(--accent-bg); border:1px solid var(--accent-bdr); border-radius:var(--r); padding:18px 22px; }
+    .obj-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+    .obj-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-mid); margin-bottom:4px; }
+    .obj-text { font-size:14px; color:var(--ink-2); }
+    /* NAV INDEX */
+    .toc { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 24px; margin-bottom:52px; }
+    .toc-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); margin-bottom:14px; }
+    .toc-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; }
+    .toc-item { font-size:13px; color:var(--blue); text-decoration:none; padding:3px 0; display:flex; align-items:center; gap:6px; }
+    .toc-item:hover { color:var(--accent); }
+    .toc-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); min-width:20px; }
+    @media (max-width:600px){ .toc-grid { grid-template-columns:1fr; } }
+    /* PART DIVIDER */
+    .part-divider { background:var(--ink); color:#fff; border-radius:var(--r); padding:20px 28px; margin:60px 0 40px; display:flex; align-items:center; gap:16px; }
+    .part-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#a8a29e; }
+    .part-title { font-family:'DM Serif Display',serif; font-size:1.4rem; margin-top:2px; }
+    .part-icon { font-size:2rem; }
+    /* SECTIONS */
+    .section { margin-bottom:60px; }
+    .sec-head { display:flex; align-items:flex-start; gap:16px; margin-bottom:28px; }
+    .sec-num { font-family:'DM Serif Display',serif; font-size:3rem; color:var(--border); line-height:1; flex-shrink:0; user-select:none; }
+    .sec-title { font-family:'DM Serif Display',Georgia,serif; font-size:1.5rem; line-height:1.3; }
+    .sec-sub { font-size:13px; color:var(--ink-3); margin-top:3px; }
+    .lead { font-size:14px; color:var(--ink-2); margin-bottom:18px; line-height:1.6; }
+    .lead code, p code, li code, td code { font-family:'JetBrains Mono',monospace; font-size:12px; background:var(--accent-bg); padding:1px 6px; border-radius:3px; color:var(--accent); }
+    /* IBOXES */
+    .ibox { border-radius:var(--r); padding:16px 20px; margin-bottom:20px; }
+    .ibox-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .ibox-text { font-size:14px; line-height:1.65; }
+    .ibox.blue { background:var(--blue-bg); border:1px solid var(--blue-bdr); }
+    .ibox.green { background:var(--green-bg); border:1px solid var(--green-bdr); }
+    .ibox.yellow { background:var(--yellow-bg); border:1px solid var(--yellow-bdr); }
+    .ibox.red { background:var(--red-bg); border:1px solid var(--red-bdr); }
+    .ibox.purple { background:var(--purple-bg); border:1px solid var(--purple-bdr); }
+    .ibox.blue .ibox-label, .ibox.blue .ibox-text { color:var(--blue); }
+    .ibox.green .ibox-label, .ibox.green .ibox-text { color:var(--green); }
+    .ibox.yellow .ibox-label, .ibox.yellow .ibox-text { color:var(--yellow); }
+    .ibox.red .ibox-label, .ibox.red .ibox-text { color:var(--red); }
+    .ibox.purple .ibox-label, .ibox.purple .ibox-text { color:var(--purple); }
+    .ibox code { background:#ffffffaa; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 6px; border-radius:3px; }
+    /* CODE */
+    .demo { margin-bottom:24px; }
+    .demo-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-3); margin-bottom:8px; }
+    .sql-out { font-family:'JetBrains Mono',monospace; font-size:13px; background:var(--code-bg); color:var(--code-text); padding:16px 20px; border-radius:var(--r-sm); line-height:1.85; white-space:pre; margin:0; overflow-x:auto; }
+    .exp-box { background:var(--accent-bg); border:1px solid var(--accent-bdr); border-left:3px solid var(--accent-mid); border-radius:0 var(--r-sm) var(--r-sm) 0; padding:13px 16px; margin-top:10px; }
+    .exp-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent-mid); margin-bottom:5px; }
+    .exp-text { font-size:13px; color:var(--ink-2); line-height:1.6; }
+    .exp-text code { background:#fff; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 5px; border-radius:3px; }
+    /* PL/SQL colors */
+    .kw  { color:#fbbf24; font-weight:500; }
+    .fn  { color:#a78bfa; }
+    .str { color:#4ade80; }
+    .num { color:#f472b6; }
+    .cmt { color:#64748b; font-style:italic; }
+    .typ { color:#38bdf8; }
+    /* TABLE */
+    .tbl-wrap { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; margin-bottom:20px; }
+    .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+    .tbl th { text-align:left; padding:9px 14px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); border-bottom:1.5px solid var(--border); background:#fafaf8; }
+    .tbl td { padding:9px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .tbl tr:last-child td { border-bottom:none; }
+    .tbl td.mono { font-family:'JetBrains Mono',monospace; font-size:12px; }
+    .tbl td.desc { font-size:13px; }
+    /* BLOCK DIAGRAM */
+    .block-diagram { display:grid; grid-template-columns:1fr; gap:0; margin:16px 0 20px; border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; }
+    .block-part { padding:10px 16px; font-family:'JetBrains Mono',monospace; font-size:12px; border-bottom:1px dashed var(--border); }
+    .block-part:last-child { border-bottom:none; }
+    .block-part.mandatory { background:var(--blue-bg); color:var(--blue); }
+    .block-part.optional { background:#fafaf8; color:var(--ink-2); }
+    .block-part .tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px; }
+    /* CMP GRID */
+    .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+    .cmp { background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px; }
+    .cmp h4 { font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--accent); margin-bottom:8px; }
+    .cmp p { font-size:12px; color:var(--ink-2); line-height:1.5; }
+    @media (max-width:600px){ .cmp-grid { grid-template-columns:1fr; } }
+    /* EXERCICIS */
+    .ex-block-head { background:var(--ink); color:#fff; border-radius:var(--r) var(--r) 0 0; padding:22px 28px; margin-top:56px; }
+    .ex-block-title { font-family:'DM Serif Display',serif; font-size:1.5rem; margin-bottom:4px; }
+    .ex-block-sub { font-size:13px; color:#a8a29e; }
+    .ex-block-body { background:var(--card); border:1px solid var(--border); border-top:none; border-radius:0 0 var(--r) var(--r); padding:28px; }
+    .exercise { margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .exercise:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .ex-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+    .ex-num { min-width:30px; height:30px; background:var(--accent-mid); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; margin-top:2px; }
+    .ex-name { font-weight:600; font-size:15px; color:var(--ink); }
+    .ex-level { font-size:12px; color:var(--ink-3); margin-top:2px; }
+    .ex-intro { font-size:13px; color:var(--ink-2); margin-bottom:16px; }
+    .qi { padding:14px 16px; border-radius:var(--r-sm); border:1px solid var(--border); background:#fafaf9; margin-bottom:10px; }
+    .qi-text { font-size:14px; margin-bottom:10px; color:var(--ink); }
+    .qi-opts { display:flex; gap:8px; flex-wrap:wrap; }
+    .qi-btn { padding:6px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); background:#fff; cursor:pointer; font-size:13px; font-family:'DM Sans',sans-serif; color:var(--ink-2); transition:border-color .12s,background .12s; }
+    .qi-btn:hover:not(:disabled) { border-color:var(--ink); color:var(--ink); }
+    .qi-btn:disabled { cursor:default; }
+    .qi-btn.ok { background:var(--green-bg); border-color:var(--green-bdr); color:var(--green); }
+    .qi-btn.fail { background:var(--red-bg); border-color:var(--red-bdr); color:var(--red); }
+    .qi-fb { font-size:12px; margin-top:10px; padding:7px 11px; border-radius:var(--r-sm); display:none; }
+    .qi-fb.ok { display:block; background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .qi-fb.fail { display:block; background:var(--red-bg); color:var(--red); border:1px solid var(--red-bdr); }
+    .ri { border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; margin-bottom:12px; }
+    .ri-q { padding:14px 18px; background:#fafaf9; }
+    .ri-q-text { font-size:14px; color:var(--ink); margin-bottom:4px; }
+    .ri-btn { display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:6px 15px; border:1.5px solid var(--accent-bdr); border-radius:var(--r-sm); background:var(--accent-bg); color:var(--accent); cursor:pointer; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:600; transition:background .12s,color .12s,border-color .12s; }
+    .ri-btn:hover { background:var(--accent-mid); color:#fff; border-color:var(--accent-mid); }
+    .ri-ans { display:none; padding:16px 18px; background:var(--accent-bg); border-top:1px solid var(--accent-bdr); }
+    .ri-ans.show { display:block; }
+    .ri-ans-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin-bottom:8px; }
+    .ri-note { font-size:13px; color:var(--ink-2); margin-top:10px; line-height:1.55; }
+
+    /* NAVEGACIÓ */
+    .crumbs { font-size:13px; color:var(--ink-3); padding-top:28px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .crumbs a { color:var(--blue); text-decoration:none; }
+    .crumbs a:hover { color:var(--accent); }
+    .crumbs .sep { color:var(--ink-3); }
+    .page-header.compact { padding-top:20px; }
+    .b-part { background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-bdr); }
+    .pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:48px; }
+    .pager a { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:14px 18px; text-decoration:none; color:var(--ink); transition:border-color .15s; }
+    .pager a:hover { border-color:var(--accent); }
+    .pager .pl { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); }
+    .pager .pt { font-size:14px; font-weight:600; }
+    .pager .next { text-align:right; grid-column:2; }
+    @media (max-width:600px){ .pager { grid-template-columns:1fr; } .pager .next { grid-column:1; } }
+    /* FITXES */
+    .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:20px 22px 16px; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; transition:border-color .15s,box-shadow .15s; }
+    .card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    .card-header { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .card-num { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; background:var(--accent-bg); color:var(--accent); border:1px solid var(--accent-bdr); padding:2px 8px; border-radius:4px; }
+    .card-tag { font-size:11px; background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); padding:2px 7px; border-radius:4px; font-weight:500; }
+    .card-title { font-weight:600; font-size:16px; margin-bottom:6px; }
+    .card-text { font-size:13px; color:var(--ink-2); flex:1; line-height:1.55; margin-bottom:14px; }
+    .card-text code { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--accent-bg); padding:1px 5px; border-radius:3px; color:var(--accent); }
+    .card-foot { display:flex; justify-content:space-between; font-size:12px; gap:8px; }
+    .card-foot .crit { color:var(--ink-3); }
+    .card-foot .go { color:var(--accent); font-weight:600; white-space:nowrap; }
+    .cards.two { grid-template-columns:1fr 1fr; }
+    @media (max-width:640px){ .cards.two { grid-template-columns:1fr; } }
+    .card.big { padding:26px 28px 20px; }
+    .card.big .card-icon { font-size:2rem; margin-bottom:8px; }
+    .card.big .card-title { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.45rem; }
+    .card-list { list-style:none; margin:0 0 16px; font-size:13px; color:var(--ink-2); }
+    .card-list li { padding:3px 0; border-bottom:1px dashed var(--border); }
+    .card-list li:last-child { border-bottom:none; }
+    .card-list .n { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); margin-right:6px; }
+    /* EXERCICIS WIKI */
+    .ex-part { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.25rem; color:var(--ink); margin:8px 0 14px; padding-bottom:6px; border-bottom:2px solid var(--accent-bdr); }
+    .ex-part:not(:first-child) { margin-top:40px; }
+    .ex-sub { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin:22px 0 10px; }
+    .ex-intro-w { font-size:14px; color:var(--ink-2); margin-bottom:22px; }
+    .exercise.wex { margin-bottom:26px; padding-bottom:26px; }
+    .ex-body { flex:1; min-width:0; }
+    .wl { font-size:14px; color:var(--ink); margin-bottom:6px; line-height:1.6; overflow-wrap:anywhere; }
+    .ex-head > div:last-child { min-width:0; }
+    .wl.l1 { padding-left:16px; } .wl.l2 { padding-left:34px; } .wl.l3 { padding-left:52px; }
+    .wl.bul::before { content:'•'; color:var(--accent-mid); margin-right:8px; }
+    .wpre { font-family:'JetBrains Mono',monospace; font-size:12.5px; background:#f5f5f4; color:var(--ink); border:1px solid var(--border); padding:12px 16px; border-radius:var(--r-sm); line-height:1.6; white-space:pre; overflow-x:auto; margin:8px 0 12px; }
+    .wfig { margin:10px 0 14px; }
+    .wfig img { width:100%; height:auto; border:1px solid var(--border); border-radius:var(--r-sm); background:#fff; display:block; }
+    .src-note { font-size:12px; color:var(--ink-3); margin-top:-8px; margin-bottom:22px; }
+    .src-note a { color:var(--blue); }
+    @media (max-width:600px){ .wex .ex-head { gap:10px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Inici</a> <span class="sep">›</span> <a href="AEA3_RA5_PLSQL.html">Extensió procedimental SQL</a> <span class="sep">›</span> <span>Desenvolupament d'unitats de programa</span></nav>
+
+  <header class="page-header compact">
+    <div class="meta-row">
+      <span class="badge b-course">DAW · MP0484 Bases de dades</span>
+      <span class="badge b-ra">AEA3 · RA5</span>
+      <span class="badge b-part">🏗️ Part B</span>
+    </div>
+    <h1 class="page-title">Desenvolupament d'unitats de programa</h1>
+    <p class="page-sub">Procediments, funcions, paquets i disparadors emmagatzemats a la base de dades.</p>
+    <div class="obj-box">
+      <div class="obj-icon">📚</div>
+      <div>
+        <div class="obj-label">Com funciona</div>
+        <div class="obj-text">Cada tema té la seva fitxa: primer la teoria amb exemples comentats, després unes preguntes d'autoavaluació i, al final, els exercicis del tema.</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="cards">
+      <a class="card" href="AEA3_RA5_PLSQL_T7_procediments.html">
+        <div class="card-header"><span class="card-num">TEMA 7</span><span class="card-tag">8 exercicis</span></div>
+        <h3 class="card-title">Procediments i funcions</h3>
+        <p class="card-text"><code>CREATE PROCEDURE</code> / <code>FUNCTION</code>, paràmetres <code>IN</code> / <code>OUT</code>, crides, ús en SQL i depuració de subprogrames.</p>
+        <span class="card-foot"><span class="crit">Criteri 5.6</span><span class="go">Obrir →</span></span>
+      </a>
+      <a class="card" href="AEA3_RA5_PLSQL_T8_paquets.html">
+        <div class="card-header"><span class="card-num">TEMA 8</span><span class="card-tag">10 exercicis</span></div>
+        <h3 class="card-title">Paquets (PACKAGE)</h3>
+        <p class="card-text">Especificació i cos, elements públics i privats, sobrecàrrega, inicialització i paquets proporcionats per Oracle (<code>UTL_FILE</code>).</p>
+        <span class="card-foot"><span class="crit">Criteri 5.6</span><span class="go">Obrir →</span></span>
+      </a>
+      <a class="card" href="AEA3_RA5_PLSQL_T9_disparadors.html">
+        <div class="card-header"><span class="card-num">TEMA 9</span><span class="card-tag">7 exercicis</span></div>
+        <h3 class="card-title">Disparadors (TRIGGER)</h3>
+        <p class="card-text">Triggers <code>BEFORE</code> / <code>AFTER</code>, de fila i de sentència, <code>:NEW</code> / <code>:OLD</code>, <code>INSTEAD OF</code>, compostos i taules mutants.</p>
+        <span class="card-foot"><span class="crit">Criteri 5.8</span><span class="go">Obrir →</span></span>
+      </a>
+    </div>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="AEA3_RA5_PLSQL_fonaments.html"><div class="pl">← Part A</div><div class="pt">Conceptes fonamentals</div></a>
+  </nav>
+
+</div><!-- /wrap -->
+</body>
+</html>
