@@ -153,7 +153,7 @@
       <span class="badge b-new">DCL</span>
     </div>
     <h1 class="page-title">DCL — Control d'accés i privilegis</h1>
-    <p class="page-sub">Crear, modificar, bloquejar i eliminar usuaris; atorgar i revocar privilegis de sistema i d'objecte amb <strong>GRANT</strong> i <strong>REVOKE</strong>; gestionar rols i consultar-ho tot al diccionari de dades.</p>
+    <p class="page-sub">Crear, modificar, bloquejar i eliminar usuaris; atorgar i revocar privilegis de sistema i d'objecte amb <strong>GRANT</strong> i <strong>REVOKE</strong>; gestionar rols, limitar recursos i contrasenyes amb <strong>perfils</strong>, i consultar-ho tot al diccionari de dades.</p>
     <div class="obj-box">
       <div class="obj-icon">🎯</div>
       <div>
@@ -174,12 +174,17 @@
       <table class="tbl">
         <thead><tr><th>Sintaxi</th><th>Què fa</th></tr></thead>
         <tbody>
-          <tr><td>CREATE USER usuari IDENTIFIED BY contrasenya<br>&nbsp;&nbsp;[DEFAULT TABLESPACE ts] [QUOTA {n M | UNLIMITED} ON ts];</td><td class="desc">Crea l'usuari. Un usuari nou <strong>no es pot connectar</strong> fins que no rep el privilegi <code>CREATE SESSION</code>.<br>
+          <tr><td>CREATE USER usuari IDENTIFIED BY contrasenya<br>&nbsp;&nbsp;[DEFAULT TABLESPACE ts] [QUOTA {n M | UNLIMITED} ON ts]<br>&nbsp;&nbsp;[PROFILE perfil] [PASSWORD EXPIRE] [ACCOUNT {LOCK | UNLOCK}];</td><td class="desc">Crea l'usuari. Un usuari nou <strong>no es pot connectar</strong> fins que no rep el privilegi <code>CREATE SESSION</code>.<br>
             <strong>Opcions:</strong> un <em>tablespace</em> és l'espai d'emmagatzematge on Oracle guarda físicament les dades (per exemple <code>USERS</code>).<br>
             · <code>DEFAULT TABLESPACE ts</code>: tablespace on es guardaran, per defecte, les taules i els índexs que creï l'usuari. Si no s'indica, s'usa el de la base de dades (normalment <code>USERS</code>).<br>
-            · <code>QUOTA 10M ON ts</code>: espai màxim que l'usuari pot ocupar en aquest tablespace (aquí, 10 megabytes). <code>QUOTA UNLIMITED ON ts</code>: sense límit. Sense quota, l'usuari pot crear taules però no hi pot guardar files.</td></tr>
+            · <code>QUOTA 10M ON ts</code>: espai màxim que l'usuari pot ocupar en aquest tablespace (aquí, 10 megabytes). <code>QUOTA UNLIMITED ON ts</code>: sense límit. Sense quota, l'usuari pot crear taules però no hi pot guardar files.<br>
+            · <code>PROFILE perfil</code>: perfil que limita els recursos i defineix la política de contrasenyes de l'usuari (vegeu la <a href="#perfils" style="color:var(--accent)">secció 5</a>). Si no s'indica, se li assigna el perfil <code>DEFAULT</code>.<br>
+            · <code>PASSWORD EXPIRE</code>: la contrasenya neix caducada i l'usuari l'haurà de canviar la primera vegada que es connecti.<br>
+            · <code>ACCOUNT LOCK</code>: el compte es crea bloquejat (per defecte, <code>UNLOCK</code>).</td></tr>
           <tr><td>ALTER USER usuari IDENTIFIED BY nova_contrasenya;</td><td class="desc">Canvia la contrasenya.</td></tr>
-          <tr><td>ALTER USER usuari ACCOUNT {LOCK | UNLOCK};</td><td class="desc">Bloqueja o desbloqueja el compte. Un usuari bloquejat no es pot connectar (error <strong>ORA-28000</strong>), però conserva els objectes i els privilegis.</td></tr>
+          <tr><td>ALTER USER usuari PROFILE perfil;</td><td class="desc">Canvia el perfil de l'usuari. Els nous límits s'apliquen a les sessions que s'obrin a partir d'ara.</td></tr>
+          <tr><td>ALTER USER usuari PASSWORD EXPIRE;</td><td class="desc">Caduca la contrasenya: en la propera connexió l'usuari l'haurà de canviar (error <strong>ORA-28001</strong> si l'eina no ho permet).</td></tr>
+          <tr><td>ALTER USER usuari ACCOUNT {LOCK | UNLOCK};</td><td class="desc">Bloqueja o desbloqueja el compte. Un usuari bloquejat no es pot connectar (error <strong>ORA-28000</strong>), però conserva els objectes i els privilegis. <code>UNLOCK</code> també desbloqueja un compte bloquejat per massa intents fallits.</td></tr>
           <tr><td>ALTER USER usuari QUOTA {n M | UNLIMITED} ON ts;</td><td class="desc">Espai que pot ocupar al tablespace. Sense quota, l'usuari pot crear una taula però no hi pot inserir files (error <strong>ORA-01950</strong>).</td></tr>
           <tr><td>DROP USER usuari [CASCADE];</td><td class="desc">Elimina l'usuari. Si té objectes al seu esquema cal <code>CASCADE</code>, que els elimina tots. No es pot eliminar un usuari que està connectat (error <strong>ORA-01940</strong>).</td></tr>
         </tbody>
@@ -275,15 +280,60 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
     <div class="demo"><div class="demo-label">Exemple 19 · Crear rols, omplir-los i assignar-los</div><pre class="sql-out" id="d19"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Els rols poden contenir privilegis de sistema (<code>CREATE TABLE</code>) i d'objecte (<code>SELECT ON professor.notes</code>). Un usuari té la suma dels privilegis que ha rebut directament i dels que li arriben pels seus rols. Revocar un privilegi d'un rol el treu a tots els usuaris que tenen el rol.</div></div></div>
   </section>
 
-  <!-- SECCIÓ 5: DICCIONARI DE DADES -->
+  <!-- SECCIÓ 5: PERFILS -->
+  <section class="section" id="perfils">
+    <div class="sec-head"><span class="sec-num">5</span><div><h2 class="sec-title">Perfils</h2><p class="sec-sub">Criteri 2.7 — CREATE PROFILE, límits de recursos i política de contrasenyes</p></div></div>
+    <p class="lead">Un <strong>perfil</strong> és un conjunt de límits amb nom que s'assigna a usuaris. Serveix per a dues coses: <strong>limitar els recursos</strong> que pot consumir un usuari (sessions simultànies, temps d'inactivitat, CPU…) i definir la <strong>política de contrasenyes</strong> (intents fallits, caducitat, reutilització…). Tot usuari té un perfil; si no se n'indica cap, té el perfil <code>DEFAULT</code>.</p>
+    <pre class="sql-out" style="margin-bottom:16px">CREATE PROFILE perfil LIMIT
+    paràmetre {valor | UNLIMITED | DEFAULT}
+    [paràmetre {valor | UNLIMITED | DEFAULT}]...;
+
+ALTER PROFILE perfil LIMIT paràmetre {valor | UNLIMITED | DEFAULT} [...];
+DROP PROFILE perfil [CASCADE];
+
+CREATE USER usuari IDENTIFIED BY contrasenya PROFILE perfil;
+ALTER USER usuari PROFILE perfil;</pre>
+    <p class="lead"><code>UNLIMITED</code> vol dir sense límit, i <code>DEFAULT</code>, que s'agafa el valor del perfil <code>DEFAULT</code>. Els paràmetres que no s'indiquen també valen <code>DEFAULT</code>.</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Paràmetre</th><th>Tipus</th><th>Significat</th></tr></thead>
+        <tbody>
+          <tr><td>SESSIONS_PER_USER n</td><td class="desc">Recurs</td><td class="desc">Nombre màxim de sessions simultànies de l'usuari (si se supera: <strong>ORA-02391</strong>).</td></tr>
+          <tr><td>IDLE_TIME minuts</td><td class="desc">Recurs</td><td class="desc">Minuts d'inactivitat abans de tancar la sessió (<strong>ORA-02396</strong>).</td></tr>
+          <tr><td>CONNECT_TIME minuts</td><td class="desc">Recurs</td><td class="desc">Durada màxima d'una sessió, encara que estigui activa.</td></tr>
+          <tr><td>CPU_PER_SESSION · CPU_PER_CALL</td><td class="desc">Recurs</td><td class="desc">Temps de CPU per sessió o per sentència (en centèsimes de segon).</td></tr>
+          <tr><td>LOGICAL_READS_PER_SESSION</td><td class="desc">Recurs</td><td class="desc">Blocs de dades que pot llegir en una sessió.</td></tr>
+          <tr><td>FAILED_LOGIN_ATTEMPTS n</td><td class="desc">Contrasenya</td><td class="desc">Intents d'inici de sessió fallits seguits abans de bloquejar el compte.</td></tr>
+          <tr><td>PASSWORD_LOCK_TIME dies</td><td class="desc">Contrasenya</td><td class="desc">Dies que el compte queda bloquejat després dels intents fallits. Admet fraccions: <code>1/24</code> = 1 hora, <code>5/1440</code> = 5 minuts.</td></tr>
+          <tr><td>PASSWORD_LIFE_TIME dies</td><td class="desc">Contrasenya</td><td class="desc">Dies que dura una contrasenya abans de caducar.</td></tr>
+          <tr><td>PASSWORD_GRACE_TIME dies</td><td class="desc">Contrasenya</td><td class="desc">Dies de gràcia després de caducar: l'usuari es pot connectar però rep un avís (<strong>ORA-28002</strong>) fins que la canvia.</td></tr>
+          <tr><td>PASSWORD_REUSE_TIME dies<br>PASSWORD_REUSE_MAX n</td><td class="desc">Contrasenya</td><td class="desc">Dies que han de passar i nombre de canvis que s'han de fer abans de poder reutilitzar una contrasenya antiga (<strong>ORA-28007</strong>). Funcionen junts.</td></tr>
+          <tr><td>PASSWORD_VERIFY_FUNCTION funció</td><td class="desc">Contrasenya</td><td class="desc">Funció que comprova la complexitat de les contrasenyes noves (<code>NULL</code> = cap comprovació).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ibox yellow"><div class="ibox-label">Quan s'apliquen els límits</div><div class="ibox-text">
+      Els límits de <strong>contrasenya</strong> s'apliquen sempre. Els límits de <strong>recursos</strong> només s'apliquen si el paràmetre de la base de dades <code>RESOURCE_LIMIT</code> val <code>TRUE</code> (és el valor per defecte a partir d'Oracle 12c; es comprova amb <code>SHOW PARAMETER resource_limit</code>).<br>
+      Un canvi de perfil afecta les sessions que s'obren <strong>després</strong> del canvi, no les que ja estan obertes.<br>
+      Com amb els usuaris i els rols, a Oracle 21c cal <code>alter session set "_ORACLE_SCRIPT"=true;</code> per crear un perfil amb un nom sense el prefix <code>C##</code>.
+    </div></div>
+    <div class="ibox blue"><div class="ibox-label">Provar els límits amb SQL Developer</div><div class="ibox-text">
+      Per obrir diverses sessions simultànies del mateix usuari, obriu fulls de treball <strong>no compartits</strong> (<em>Unshared SQL Worksheet</em>, <code>Ctrl+Shift+N</code>): cadascun és una sessió nova. Per provar els intents fallits, modifiqueu la connexió amb una contrasenya incorrecta i intenteu connectar-vos.<br>
+      Quan un compte es bloqueja per intents fallits, <code>DBA_USERS.ACCOUNT_STATUS</code> mostra <code>LOCKED(TIMED)</code>: es desbloqueja sol en passar el <code>PASSWORD_LOCK_TIME</code>, o abans amb <code>ALTER USER … ACCOUNT UNLOCK</code>.
+    </div></div>
+    <div class="demo"><div class="demo-label">Exemple 20 · Crear, assignar, modificar i eliminar perfils</div><pre class="sql-out" id="d21"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">El perfil <code>perfil_becaris</code> limita cada usuari a una sola sessió i a 15 minuts d'inactivitat, bloqueja el compte durant 1 hora després de 4 intents fallits i fa caducar la contrasenya cada 60 dies, amb 5 dies de gràcia. Per eliminar un perfil que tenen assignat alguns usuaris cal <code>CASCADE</code> (si no, error <strong>ORA-02382</strong>); aquests usuaris passen a tenir el perfil <code>DEFAULT</code>. El perfil <code>DEFAULT</code> no es pot eliminar, però sí modificar.</div></div></div>
+  </section>
+
+  <!-- SECCIÓ 6: DICCIONARI DE DADES -->
   <section class="section">
-    <div class="sec-head"><span class="sec-num">5</span><div><h2 class="sec-title">Consultar usuaris i privilegis al diccionari de dades</h2><p class="sec-sub">Criteri 2.7 · 2.8 — DBA_USERS, DBA_SYS_PRIVS, DBA_TAB_PRIVS, DBA_COL_PRIVS, DBA_ROLE_PRIVS</p></div></div>
+    <div class="sec-head"><span class="sec-num">6</span><div><h2 class="sec-title">Consultar usuaris, privilegis i perfils al diccionari de dades</h2><p class="sec-sub">Criteri 2.7 · 2.8 — DBA_USERS, DBA_SYS_PRIVS, DBA_TAB_PRIVS, DBA_COL_PRIVS, DBA_ROLE_PRIVS, DBA_PROFILES</p></div></div>
     <p class="lead">Les vistes <code>DBA_*</code> mostren la informació de tota la base de dades i les ha de consultar un administrador (<code>SYSTEM</code>). Les vistes <code>USER_*</code> mostren només el que afecta l'usuari connectat. Els noms es guarden en <strong>majúscules</strong>.</p>
     <div class="tbl-wrap">
       <table class="tbl">
         <thead><tr><th>Vista</th><th>Columnes principals</th><th>Informació</th></tr></thead>
         <tbody>
-          <tr><td>DBA_USERS</td><td>USERNAME, ACCOUNT_STATUS, LOCK_DATE, CREATED</td><td class="desc">Usuaris i estat del compte (<code>OPEN</code>, <code>LOCKED</code>, <code>EXPIRED</code>…).</td></tr>
+          <tr><td>DBA_USERS</td><td>USERNAME, ACCOUNT_STATUS, LOCK_DATE, EXPIRY_DATE, PROFILE, CREATED</td><td class="desc">Usuaris, perfil assignat i estat del compte (<code>OPEN</code>, <code>LOCKED</code>, <code>LOCKED(TIMED)</code>, <code>EXPIRED</code>, <code>EXPIRED(GRACE)</code>…).</td></tr>
+          <tr><td>DBA_PROFILES</td><td>PROFILE, RESOURCE_NAME, RESOURCE_TYPE, LIMIT</td><td class="desc">Cada límit de cada perfil (<code>RESOURCE_TYPE</code> = <code>KERNEL</code> per als recursos, <code>PASSWORD</code> per a les contrasenyes).</td></tr>
           <tr><td>DBA_SYS_PRIVS</td><td>GRANTEE, PRIVILEGE, ADMIN_OPTION</td><td class="desc">Privilegis de sistema concedits a usuaris i rols.</td></tr>
           <tr><td>DBA_TAB_PRIVS</td><td>GRANTEE, OWNER, TABLE_NAME, GRANTOR, PRIVILEGE, GRANTABLE</td><td class="desc">Privilegis d'objecte sobre l'objecte sencer (inclou qui els ha concedit).</td></tr>
           <tr><td>DBA_COL_PRIVS</td><td>GRANTEE, OWNER, TABLE_NAME, COLUMN_NAME, PRIVILEGE</td><td class="desc">Privilegis concedits només sobre algunes columnes.</td></tr>
@@ -294,12 +344,12 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
         </tbody>
       </table>
     </div>
-    <div class="demo"><div class="demo-label">Exemple 20 · Consultes al diccionari de dades</div><pre class="sql-out" id="d20"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Els privilegis que un usuari rep a través d'un rol <strong>no</strong> apareixen a <code>DBA_SYS_PRIVS</code> ni a <code>DBA_TAB_PRIVS</code> amb el nom de l'usuari, sinó amb el nom del rol: cal mirar també <code>DBA_ROLE_PRIVS</code>. La columna <code>GRANTOR</code> de <code>DBA_TAB_PRIVS</code> mostra qui ha concedit cada privilegi d'objecte i ajuda a entendre les revocacions en cascada.</div></div></div>
+    <div class="demo"><div class="demo-label">Exemple 21 · Consultes al diccionari de dades</div><pre class="sql-out" id="d20"></pre><div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">Els privilegis que un usuari rep a través d'un rol <strong>no</strong> apareixen a <code>DBA_SYS_PRIVS</code> ni a <code>DBA_TAB_PRIVS</code> amb el nom de l'usuari, sinó amb el nom del rol: cal mirar també <code>DBA_ROLE_PRIVS</code>. La columna <code>GRANTOR</code> de <code>DBA_TAB_PRIVS</code> mostra qui ha concedit cada privilegi d'objecte i ajuda a entendre les revocacions en cascada.</div></div></div>
   </section>
 
-  <!-- SECCIÓ 6: ERRORS -->
+  <!-- SECCIÓ 7: ERRORS -->
   <section class="section">
-    <div class="sec-head"><span class="sec-num">6</span><div><h2 class="sec-title">Errors habituals</h2><p class="sec-sub">Criteri 2.8 — Missatges que apareixen en treballar amb usuaris i privilegis</p></div></div>
+    <div class="sec-head"><span class="sec-num">7</span><div><h2 class="sec-title">Errors habituals</h2><p class="sec-sub">Criteri 2.8 — Missatges que apareixen en treballar amb usuaris i privilegis</p></div></div>
     <div class="tbl-wrap">
       <table class="tbl">
         <thead><tr><th>Error</th><th>Causa habitual</th></tr></thead>
@@ -313,6 +363,12 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
           <tr><td>ORA-01950: no privileges on tablespace</td><td class="desc">El propietari de la taula no té quota al tablespace.</td></tr>
           <tr><td>ORA-01940: cannot drop a user that is currently connected</td><td class="desc">Cal tancar les sessions de l'usuari abans d'eliminar-lo.</td></tr>
           <tr><td>ORA-01922: CASCADE must be specified to drop</td><td class="desc">L'usuari té objectes: cal <code>DROP USER … CASCADE</code>.</td></tr>
+          <tr><td>ORA-02391: exceeded simultaneous SESSIONS_PER_USER limit</td><td class="desc">L'usuari ja té obertes totes les sessions que li permet el perfil.</td></tr>
+          <tr><td>ORA-02396: exceeded maximum idle time</td><td class="desc">La sessió ha estat inactiva més temps del que permet <code>IDLE_TIME</code>: cal tornar-se a connectar.</td></tr>
+          <tr><td>ORA-28001: the password has expired</td><td class="desc">La contrasenya ha caducat (o s'ha fet <code>PASSWORD EXPIRE</code>): cal canviar-la.</td></tr>
+          <tr><td>ORA-28002: the password will expire within n days</td><td class="desc">Avís durant el període de gràcia (<code>PASSWORD_GRACE_TIME</code>).</td></tr>
+          <tr><td>ORA-28007: the password cannot be reused</td><td class="desc">La contrasenya nova ja s'havia fet servir (<code>PASSWORD_REUSE_TIME</code> / <code>PASSWORD_REUSE_MAX</code>).</td></tr>
+          <tr><td>ORA-02382: profile has users assigned, cannot drop without CASCADE</td><td class="desc">El perfil està assignat a usuaris: cal <code>DROP PROFILE … CASCADE</code>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -335,7 +391,7 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
 
 
   <!-- EXERCICIS — USUARIS I PRIVILEGIS -->
-  <div class="ex-block-head" id="ex-usuaris"><h2 class="ex-block-title">Exercicis — Usuaris i privilegis</h2><p class="ex-block-sub">Usuaris, rols, privilegis de sistema i d'objecte · criteris 2.7, 2.8</p></div>
+  <div class="ex-block-head" id="ex-usuaris"><h2 class="ex-block-title">Exercicis — Usuaris i privilegis</h2><p class="ex-block-sub">Usuaris, rols, privilegis de sistema i d'objecte, perfils · criteris 2.7, 2.8</p></div>
   <div class="ex-block-body">
     <div class="ibox red"><div class="ibox-label">Molt important abans de fer els exercicis · Oracle 21c</div><div class="ibox-text">Executa primer aquesta sentència: <code>alter session set "_ORACLE_SCRIPT"=true;</code></div></div>
     <div class="subhead">Activitat 1: Creació d'usuaris</div>
@@ -503,6 +559,55 @@ REVOKE {privilegi [, ...] | ALL} ON [esquema.]objecte FROM {usuari | rol | PUBLI
       <div class="ex-head"><div class="ex-num">37</div><div><div class="ex-name">Exercici 37</div></div></div>
       <div class="ex-enunciat"><p>Elimina la taula employee i la vista view_employee_salary de l'esquema user1 (connecta't com user1).</p></div>
     </div>
+    <div class="subhead">Activitat 14: Perfils</div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">38</div><div><div class="ex-name">Exercici 38</div></div></div>
+      <div class="ex-enunciat"><p>Crea un perfil anomenat perfil_alumnes amb aquests límits:</p><ul style="margin:6px 0 0 20px"><li>cada usuari pot tenir com a màxim 2 sessions obertes alhora;</li><li>una sessió es tanca després de 10 minuts d'inactivitat;</li><li>després de 3 intents fallits d'inici de sessió, el compte queda bloquejat durant 5 minuts;</li><li>la contrasenya caduca als 90 dies i hi ha 7 dies de gràcia per canviar-la;</li><li>una contrasenya no es pot tornar a fer servir fins que no hagin passat 365 dies i s'hagi canviat 3 vegades.</li></ul></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">39</div><div><div class="ex-name">Exercici 39</div></div></div>
+      <div class="ex-enunciat"><p>Assigna el perfil perfil_alumnes a l'usuari user1.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">40</div><div><div class="ex-name">Exercici 40</div></div></div>
+      <div class="ex-enunciat"><p>Crea l'usuari user4 amb la contrasenya password4 i el perfil perfil_alumnes en la mateixa sentència <code>CREATE USER</code>. Concedeix-li el privilegi <code>CREATE SESSION</code>.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">41</div><div><div class="ex-name">Exercici 41</div></div></div>
+      <div class="ex-enunciat"><p>Consulta la vista DBA_PROFILES per veure els límits del perfil perfil_alumnes. Mostra només els que no valen <code>DEFAULT</code>.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">42</div><div><div class="ex-name">Exercici 42</div></div></div>
+      <div class="ex-enunciat"><p>Consulta a la vista DBA_USERS el perfil i l'estat del compte de user1 i user4.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">43</div><div><div class="ex-name">Exercici 43</div></div></div>
+      <div class="ex-enunciat"><p>Prova el límit de sessions: obre tres sessions simultànies com a user4. Quin error apareix a la tercera?</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">44</div><div><div class="ex-name">Exercici 44</div></div></div>
+      <div class="ex-enunciat"><p>Prova el límit d'intents fallits: intenta connectar-te tres vegades seguides com a user4 amb una contrasenya incorrecta i, després, amb la correcta. Quin error apareix? Comprova l'estat del compte de user4 a DBA_USERS.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">45</div><div><div class="ex-name">Exercici 45</div></div></div>
+      <div class="ex-enunciat"><p>Desbloqueja user4 sense esperar que passin els 5 minuts i comprova que ja es pot connectar.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">46</div><div><div class="ex-name">Exercici 46</div></div></div>
+      <div class="ex-enunciat"><p>Modifica el perfil perfil_alumnes perquè permeti 5 intents fallits i perquè no limiti el temps d'inactivitat.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">47</div><div><div class="ex-name">Exercici 47</div></div></div>
+      <div class="ex-enunciat"><p>Fes que user4 hagi de canviar la contrasenya la propera vegada que es connecti. Connecta't com a user4 i canvia-la per newpassword4. Comprova l'estat del compte a DBA_USERS abans i després del canvi.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">48</div><div><div class="ex-name">Exercici 48</div></div></div>
+      <div class="ex-enunciat"><p>Intenta eliminar el perfil perfil_alumnes sense cap opció. Quin error apareix i per què? Elimina'l correctament i comprova quin perfil tenen ara user1 i user4.</p></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">49</div><div><div class="ex-name">Exercici 49</div></div></div>
+      <div class="ex-enunciat"><p>Elimina l'usuari user4.</p></div>
+    </div>
   </div>
 
   <nav class="doc-nav">
@@ -532,7 +637,7 @@ function colorCode(t){
   t=escSQL(t);
   t=t.replace(/('[^']*')/g,'<span class="str">$1</span>');
   t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
-  t=t.replace(/\b(ALTER\s+SESSION|CREATE|ALTER|DROP|GRANT|REVOKE|ON|TO|FROM|WITH\s+ADMIN\s+OPTION|WITH\s+GRANT\s+OPTION|WITH|IDENTIFIED\s+BY|DEFAULT\s+TABLESPACE|TEMPORARY\s+TABLESPACE|QUOTA|ACCOUNT\s+LOCK|ACCOUNT\s+UNLOCK|ROLE|USER|VIEW|AS|SET|CASCADE|ANY|TABLE|SESSION|SELECT|INSERT|UPDATE|DELETE|EXECUTE|ALL|WHERE|AND|IN|TRUE)\b/gi,'<span class="kw">$1</span>');
+  t=t.replace(/\b(ALTER\s+SESSION|CREATE|ALTER|DROP|GRANT|REVOKE|ON|TO|FROM|WITH\s+ADMIN\s+OPTION|WITH\s+GRANT\s+OPTION|WITH|IDENTIFIED\s+BY|DEFAULT\s+TABLESPACE|TEMPORARY\s+TABLESPACE|QUOTA|ACCOUNT\s+LOCK|ACCOUNT\s+UNLOCK|PROFILE|LIMIT|UNLIMITED|PASSWORD\s+EXPIRE|ROLE|USER|VIEW|AS|SET|CASCADE|ANY|TABLE|SESSION|SELECT|INSERT|UPDATE|DELETE|EXECUTE|ALL|WHERE|AND|IN|TRUE)\b/gi,'<span class="kw">$1</span>');
   return t;
 }
 const SQLS={
@@ -612,6 +717,36 @@ REVOKE rol_gestio FROM alumne2;
 
 -- Eliminar el rol
 DROP ROLE rol_gestio;`,
+d21:`-- Crear el perfil (Oracle 21c: abans, ALTER SESSION SET "_ORACLE_SCRIPT" = TRUE)
+CREATE PROFILE perfil_becaris LIMIT
+    SESSIONS_PER_USER        1
+    IDLE_TIME                15        -- minuts
+    FAILED_LOGIN_ATTEMPTS    4
+    PASSWORD_LOCK_TIME       1/24      -- 1 hora
+    PASSWORD_LIFE_TIME       60        -- dies
+    PASSWORD_GRACE_TIME      5
+    CPU_PER_SESSION          UNLIMITED;
+
+-- Assignar-lo en crear l'usuari o després
+CREATE USER becari1 IDENTIFIED BY Inici_2026
+    PROFILE perfil_becaris
+    PASSWORD EXPIRE;               -- haurà de canviar la contrasenya
+ALTER USER alumne1 PROFILE perfil_becaris;
+
+-- Modificar un límit
+ALTER PROFILE perfil_becaris LIMIT SESSIONS_PER_USER 2;
+
+-- Consultar els límits del perfil i el perfil dels usuaris
+SELECT resource_name, resource_type, limit
+FROM   dba_profiles
+WHERE  profile = 'PERFIL_BECARIS';
+
+SELECT username, profile, account_status
+FROM   dba_users
+WHERE  profile = 'PERFIL_BECARIS';
+
+-- Eliminar-lo: els usuaris que el tenien passen al perfil DEFAULT
+DROP PROFILE perfil_becaris CASCADE;`,
 d20:`-- Estat dels comptes d'usuari
 SELECT username, account_status, lock_date
 FROM   dba_users
