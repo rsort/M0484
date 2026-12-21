@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEA3 · Disparadors (TRIGGER) — MP0484 Bases de dades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#f7f5f0; --card:#ffffff; --ink:#1c1917; --ink-2:#57534e; --ink-3:#a8a29e;
+      --border:#e7e5e4; --accent:#9a3412; --accent-mid:#c2410c; --accent-bg:#fff7ed; --accent-bdr:#fed7aa;
+      --blue:#1e40af; --blue-bg:#eff6ff; --blue-bdr:#bfdbfe;
+      --green:#166534; --green-bg:#f0fdf4; --green-bdr:#bbf7d0;
+      --red:#991b1b; --red-bg:#fef2f2; --red-bdr:#fecaca;
+      --yellow:#713f12; --yellow-bg:#fefce8; --yellow-bdr:#fef08a;
+      --purple:#5b21b6; --purple-bg:#f5f3ff; --purple-bdr:#ddd6fe;
+      --code-bg:#1e293b; --code-text:#e2e8f0; --r:10px; --r-sm:6px;
+    }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; font-size:16px; }
+    .wrap { max-width:860px; margin:0 auto; padding:0 24px 80px; }
+    /* HEADER */
+    .page-header { padding:48px 0 36px; border-bottom:1.5px solid var(--border); margin-bottom:52px; }
+    .meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .badge { font-size:11px; font-weight:600; padding:3px 11px; border-radius:20px; letter-spacing:.05em; text-transform:uppercase; }
+    .b-course { background:var(--ink); color:#fff; }
+    .b-ra { background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); }
+    .b-act { background:var(--accent-mid); color:#fff; }
+    .b-new { background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .page-title { font-family:'DM Serif Display',Georgia,serif; font-size:clamp(2rem,5vw,2.8rem); line-height:1.15; margin-bottom:10px; }
+    .page-sub { font-size:17px; color:var(--ink-2); margin-bottom:24px; }
+    .obj-box { display:flex; gap:14px; align-items:flex-start; background:var(--accent-bg); border:1px solid var(--accent-bdr); border-radius:var(--r); padding:18px 22px; }
+    .obj-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+    .obj-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-mid); margin-bottom:4px; }
+    .obj-text { font-size:14px; color:var(--ink-2); }
+    /* NAV INDEX */
+    .toc { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 24px; margin-bottom:52px; }
+    .toc-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); margin-bottom:14px; }
+    .toc-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; }
+    .toc-item { font-size:13px; color:var(--blue); text-decoration:none; padding:3px 0; display:flex; align-items:center; gap:6px; }
+    .toc-item:hover { color:var(--accent); }
+    .toc-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); min-width:20px; }
+    @media (max-width:600px){ .toc-grid { grid-template-columns:1fr; } }
+    /* PART DIVIDER */
+    .part-divider { background:var(--ink); color:#fff; border-radius:var(--r); padding:20px 28px; margin:60px 0 40px; display:flex; align-items:center; gap:16px; }
+    .part-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#a8a29e; }
+    .part-title { font-family:'DM Serif Display',serif; font-size:1.4rem; margin-top:2px; }
+    .part-icon { font-size:2rem; }
+    /* SECTIONS */
+    .section { margin-bottom:60px; }
+    .sec-head { display:flex; align-items:flex-start; gap:16px; margin-bottom:28px; }
+    .sec-num { font-family:'DM Serif Display',serif; font-size:3rem; color:var(--border); line-height:1; flex-shrink:0; user-select:none; }
+    .sec-title { font-family:'DM Serif Display',Georgia,serif; font-size:1.5rem; line-height:1.3; }
+    .sec-sub { font-size:13px; color:var(--ink-3); margin-top:3px; }
+    .lead { font-size:14px; color:var(--ink-2); margin-bottom:18px; line-height:1.6; }
+    .lead code, p code, li code, td code { font-family:'JetBrains Mono',monospace; font-size:12px; background:var(--accent-bg); padding:1px 6px; border-radius:3px; color:var(--accent); }
+    /* IBOXES */
+    .ibox { border-radius:var(--r); padding:16px 20px; margin-bottom:20px; }
+    .ibox-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .ibox-text { font-size:14px; line-height:1.65; }
+    .ibox.blue { background:var(--blue-bg); border:1px solid var(--blue-bdr); }
+    .ibox.green { background:var(--green-bg); border:1px solid var(--green-bdr); }
+    .ibox.yellow { background:var(--yellow-bg); border:1px solid var(--yellow-bdr); }
+    .ibox.red { background:var(--red-bg); border:1px solid var(--red-bdr); }
+    .ibox.purple { background:var(--purple-bg); border:1px solid var(--purple-bdr); }
+    .ibox.blue .ibox-label, .ibox.blue .ibox-text { color:var(--blue); }
+    .ibox.green .ibox-label, .ibox.green .ibox-text { color:var(--green); }
+    .ibox.yellow .ibox-label, .ibox.yellow .ibox-text { color:var(--yellow); }
+    .ibox.red .ibox-label, .ibox.red .ibox-text { color:var(--red); }
+    .ibox.purple .ibox-label, .ibox.purple .ibox-text { color:var(--purple); }
+    .ibox code { background:#ffffffaa; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 6px; border-radius:3px; }
+    /* CODE */
+    .demo { margin-bottom:24px; }
+    .demo-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-3); margin-bottom:8px; }
+    .sql-out { font-family:'JetBrains Mono',monospace; font-size:13px; background:var(--code-bg); color:var(--code-text); padding:16px 20px; border-radius:var(--r-sm); line-height:1.85; white-space:pre; margin:0; overflow-x:auto; }
+    .exp-box { background:var(--accent-bg); border:1px solid var(--accent-bdr); border-left:3px solid var(--accent-mid); border-radius:0 var(--r-sm) var(--r-sm) 0; padding:13px 16px; margin-top:10px; }
+    .exp-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent-mid); margin-bottom:5px; }
+    .exp-text { font-size:13px; color:var(--ink-2); line-height:1.6; }
+    .exp-text code { background:#fff; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 5px; border-radius:3px; }
+    /* PL/SQL colors */
+    .kw  { color:#fbbf24; font-weight:500; }
+    .fn  { color:#a78bfa; }
+    .str { color:#4ade80; }
+    .num { color:#f472b6; }
+    .cmt { color:#64748b; font-style:italic; }
+    .typ { color:#38bdf8; }
+    /* TABLE */
+    .tbl-wrap { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; margin-bottom:20px; }
+    .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+    .tbl th { text-align:left; padding:9px 14px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); border-bottom:1.5px solid var(--border); background:#fafaf8; }
+    .tbl td { padding:9px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .tbl tr:last-child td { border-bottom:none; }
+    .tbl td.mono { font-family:'JetBrains Mono',monospace; font-size:12px; }
+    .tbl td.desc { font-size:13px; }
+    /* BLOCK DIAGRAM */
+    .block-diagram { display:grid; grid-template-columns:1fr; gap:0; margin:16px 0 20px; border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; }
+    .block-part { padding:10px 16px; font-family:'JetBrains Mono',monospace; font-size:12px; border-bottom:1px dashed var(--border); }
+    .block-part:last-child { border-bottom:none; }
+    .block-part.mandatory { background:var(--blue-bg); color:var(--blue); }
+    .block-part.optional { background:#fafaf8; color:var(--ink-2); }
+    .block-part .tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px; }
+    /* CMP GRID */
+    .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+    .cmp { background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px; }
+    .cmp h4 { font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--accent); margin-bottom:8px; }
+    .cmp p { font-size:12px; color:var(--ink-2); line-height:1.5; }
+    @media (max-width:600px){ .cmp-grid { grid-template-columns:1fr; } }
+    /* EXERCICIS */
+    .ex-block-head { background:var(--ink); color:#fff; border-radius:var(--r) var(--r) 0 0; padding:22px 28px; margin-top:56px; }
+    .ex-block-title { font-family:'DM Serif Display',serif; font-size:1.5rem; margin-bottom:4px; }
+    .ex-block-sub { font-size:13px; color:#a8a29e; }
+    .ex-block-body { background:var(--card); border:1px solid var(--border); border-top:none; border-radius:0 0 var(--r) var(--r); padding:28px; }
+    .exercise { margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .exercise:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .ex-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+    .ex-num { min-width:30px; height:30px; background:var(--accent-mid); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; margin-top:2px; }
+    .ex-name { font-weight:600; font-size:15px; color:var(--ink); }
+    .ex-level { font-size:12px; color:var(--ink-3); margin-top:2px; }
+    .ex-intro { font-size:13px; color:var(--ink-2); margin-bottom:16px; }
+    .qi { padding:14px 16px; border-radius:var(--r-sm); border:1px solid var(--border); background:#fafaf9; margin-bottom:10px; }
+    .qi-text { font-size:14px; margin-bottom:10px; color:var(--ink); }
+    .qi-opts { display:flex; gap:8px; flex-wrap:wrap; }
+    .qi-btn { padding:6px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); background:#fff; cursor:pointer; font-size:13px; font-family:'DM Sans',sans-serif; color:var(--ink-2); transition:border-color .12s,background .12s; }
+    .qi-btn:hover:not(:disabled) { border-color:var(--ink); color:var(--ink); }
+    .qi-btn:disabled { cursor:default; }
+    .qi-btn.ok { background:var(--green-bg); border-color:var(--green-bdr); color:var(--green); }
+    .qi-btn.fail { background:var(--red-bg); border-color:var(--red-bdr); color:var(--red); }
+    .qi-fb { font-size:12px; margin-top:10px; padding:7px 11px; border-radius:var(--r-sm); display:none; }
+    .qi-fb.ok { display:block; background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .qi-fb.fail { display:block; background:var(--red-bg); color:var(--red); border:1px solid var(--red-bdr); }
+    .ri { border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; margin-bottom:12px; }
+    .ri-q { padding:14px 18px; background:#fafaf9; }
+    .ri-q-text { font-size:14px; color:var(--ink); margin-bottom:4px; }
+    .ri-btn { display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:6px 15px; border:1.5px solid var(--accent-bdr); border-radius:var(--r-sm); background:var(--accent-bg); color:var(--accent); cursor:pointer; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:600; transition:background .12s,color .12s,border-color .12s; }
+    .ri-btn:hover { background:var(--accent-mid); color:#fff; border-color:var(--accent-mid); }
+    .ri-ans { display:none; padding:16px 18px; background:var(--accent-bg); border-top:1px solid var(--accent-bdr); }
+    .ri-ans.show { display:block; }
+    .ri-ans-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin-bottom:8px; }
+    .ri-note { font-size:13px; color:var(--ink-2); margin-top:10px; line-height:1.55; }
+
+    /* NAVEGACIÓ */
+    .crumbs { font-size:13px; color:var(--ink-3); padding-top:28px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .crumbs a { color:var(--blue); text-decoration:none; }
+    .crumbs a:hover { color:var(--accent); }
+    .crumbs .sep { color:var(--ink-3); }
+    .page-header.compact { padding-top:20px; }
+    .b-part { background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-bdr); }
+    .pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:48px; }
+    .pager a { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:14px 18px; text-decoration:none; color:var(--ink); transition:border-color .15s; }
+    .pager a:hover { border-color:var(--accent); }
+    .pager .pl { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); }
+    .pager .pt { font-size:14px; font-weight:600; }
+    .pager .next { text-align:right; grid-column:2; }
+    @media (max-width:600px){ .pager { grid-template-columns:1fr; } .pager .next { grid-column:1; } }
+    /* FITXES */
+    .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:20px 22px 16px; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; transition:border-color .15s,box-shadow .15s; }
+    .card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    .card-header { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .card-num { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; background:var(--accent-bg); color:var(--accent); border:1px solid var(--accent-bdr); padding:2px 8px; border-radius:4px; }
+    .card-tag { font-size:11px; background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); padding:2px 7px; border-radius:4px; font-weight:500; }
+    .card-title { font-weight:600; font-size:16px; margin-bottom:6px; }
+    .card-text { font-size:13px; color:var(--ink-2); flex:1; line-height:1.55; margin-bottom:14px; }
+    .card-text code { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--accent-bg); padding:1px 5px; border-radius:3px; color:var(--accent); }
+    .card-foot { display:flex; justify-content:space-between; font-size:12px; gap:8px; }
+    .card-foot .crit { color:var(--ink-3); }
+    .card-foot .go { color:var(--accent); font-weight:600; white-space:nowrap; }
+    .cards.two { grid-template-columns:1fr 1fr; }
+    @media (max-width:640px){ .cards.two { grid-template-columns:1fr; } }
+    .card.big { padding:26px 28px 20px; }
+    .card.big .card-icon { font-size:2rem; margin-bottom:8px; }
+    .card.big .card-title { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.45rem; }
+    .card-list { list-style:none; margin:0 0 16px; font-size:13px; color:var(--ink-2); }
+    .card-list li { padding:3px 0; border-bottom:1px dashed var(--border); }
+    .card-list li:last-child { border-bottom:none; }
+    .card-list .n { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); margin-right:6px; }
+    /* EXERCICIS WIKI */
+    .ex-part { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.25rem; color:var(--ink); margin:8px 0 14px; padding-bottom:6px; border-bottom:2px solid var(--accent-bdr); }
+    .ex-part:not(:first-child) { margin-top:40px; }
+    .ex-sub { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin:22px 0 10px; }
+    .ex-intro-w { font-size:14px; color:var(--ink-2); margin-bottom:22px; }
+    .exercise.wex { margin-bottom:26px; padding-bottom:26px; }
+    .ex-body { flex:1; min-width:0; }
+    .wl { font-size:14px; color:var(--ink); margin-bottom:6px; line-height:1.6; overflow-wrap:anywhere; }
+    .ex-head > div:last-child { min-width:0; }
+    .wl.l1 { padding-left:16px; } .wl.l2 { padding-left:34px; } .wl.l3 { padding-left:52px; }
+    .wl.bul::before { content:'•'; color:var(--accent-mid); margin-right:8px; }
+    .wpre { font-family:'JetBrains Mono',monospace; font-size:12.5px; background:#f5f5f4; color:var(--ink); border:1px solid var(--border); padding:12px 16px; border-radius:var(--r-sm); line-height:1.6; white-space:pre; overflow-x:auto; margin:8px 0 12px; }
+    .wfig { margin:10px 0 14px; }
+    .wfig img { width:100%; height:auto; border:1px solid var(--border); border-radius:var(--r-sm); background:#fff; display:block; }
+    .src-note { font-size:12px; color:var(--ink-3); margin-top:-8px; margin-bottom:22px; }
+    .src-note a { color:var(--blue); }
+    @media (max-width:600px){ .wex .ex-head { gap:10px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Inici</a> <span class="sep">›</span> <a href="AEA3_RA5_PLSQL.html">Extensió procedimental SQL</a> <span class="sep">›</span> <a href="AEA3_RA5_PLSQL_unitats.html">Desenvolupament d'unitats de programa</a> <span class="sep">›</span> <span>Tema 9</span></nav>
+
+  <header class="page-header compact">
+    <div class="meta-row">
+      <span class="badge b-course">DAW · MP0484 Bases de dades</span>
+      <span class="badge b-ra">AEA3 · RA5</span>
+      <span class="badge b-part">🏗️ Desenvolupament d'unitats de programa</span>
+      <span class="badge b-new">Tema 9</span>
+    </div>
+    <h1 class="page-title">Disparadors (TRIGGER)</h1>
+    <p class="page-sub">Triggers <code>BEFORE</code> / <code>AFTER</code>, de fila i de sentència, <code>:NEW</code> / <code>:OLD</code>, <code>INSTEAD OF</code>, compostos i taules mutants.</p>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-title">Contingut d'aquest tema</div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#s9"><span class="toc-num">9</span>Teoria i exemples</a>
+      <a class="toc-item" href="#auto"><span class="toc-num">✓</span>Autoavaluació</a>
+      <a class="toc-item" href="#ex"><span class="toc-num">★</span>Exercicis del tema (7)</a>
+    </div>
+  </nav>
+
+  <!-- TEORIA -->
+  <section class="section" id="s9">
+    <div class="sec-head">
+      <span class="sec-num">9</span>
+      <div>
+        <h2 class="sec-title">Disparadors (TRIGGER)</h2>
+        <p class="sec-sub">Criteri 5.8 — Codi que s'executa automàticament davant un event</p>
+      </div>
+    </div>
+    <p class="lead">Un <strong>disparador</strong> és un bloc PL/SQL associat a un event (INSERT, UPDATE, DELETE sobre una taula, o events DDL/de BD). S'executa automàticament sense que ningú el cridi explícitament.</p>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Tipus</th><th>Moment</th><th>Granularitat</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">BEFORE</td><td class="desc">Abans de l'operació DML. Pot modificar :NEW per canviar les dades.</td><td class="mono">ROW o STATEMENT</td></tr>
+          <tr><td class="mono">AFTER</td><td class="desc">Després de l'operació DML. Ideal per auditoria.</td><td class="mono">ROW o STATEMENT</td></tr>
+          <tr><td class="mono">INSTEAD OF</td><td class="desc">Substitueix l'operació sobre una vista no actualitzable.</td><td class="mono">ROW</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ibox yellow">
+      <div class="ibox-label">:NEW i :OLD</div>
+      <div class="ibox-text">
+        Als disparadors de fila (<code>FOR EACH ROW</code>), <code>:NEW.columna</code> conté el valor nou (disponible a INSERT i UPDATE) i <code>:OLD.columna</code> el valor antic (disponible a UPDATE i DELETE). A un disparador de sentència no estan disponibles.
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="demo-label">Exemple 13 · Trigger BEFORE per validació i auditoria</div>
+      <pre class="sql-out" id="e13"></pre>
+      <div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">
+        El primer trigger valida que el salari nou no sigui inferior al mínim del càrrec: usa <code>RAISE_APPLICATION_ERROR(-20001, missatge)</code> per llançar un error de negoci (codis d'error d'usuari: entre -20000 i -20999). El segon trigger guarda un registre de cada canvi salarial a una taula d'auditoria. Per deshabilitar/habilitar: <code>ALTER TRIGGER nom DISABLE / ENABLE;</code> Per eliminar: <code>DROP TRIGGER nom;</code>
+      </div></div>
+    </div>
+
+    <div class="demo">
+      <div class="demo-label">Exemple 14 · Trigger INSTEAD OF sobre vista</div>
+      <pre class="sql-out" id="e14"></pre>
+      <div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">
+        Les vistes que combinen múltiples taules (o que usen GROUP BY, DISTINCT, funcions d'agregació...) no es poden actualitzar directament. Un trigger <code>INSTEAD OF</code> substitueix la operació DML intentada sobre la vista i distribueix els canvis a les taules base correctes.
+      </div></div>
+    </div>
+  </section>
+
+  <!-- AUTOAVALUACIÓ -->
+  <div class="ex-block-head" id="auto">
+    <h2 class="ex-block-title">Autoavaluació</h2>
+    <p class="ex-block-sub">Preguntes ràpides sobre la teoria del tema</p>
+  </div>
+  <div class="ex-block-body">
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">✓</div><div>
+        <div class="ex-name">Comprova què has entès</div>
+        <div class="ex-level">Tria la resposta correcta</div>
+      </div></div>
+      <div id="quiz-cont"></div>
+    </div>
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">✎</div><div>
+        <div class="ex-name">Escriu el codi PL/SQL</div>
+        <div class="ex-level">Escriu el codi i després comprova la solució</div>
+      </div></div>
+      <div id="write-cont"></div>
+    </div>
+  </div>
+
+  <!-- EXERCICIS -->
+  <div class="ex-block-head" id="ex">
+    <h2 class="ex-block-title">Exercicis del tema</h2>
+    <p class="ex-block-sub">7 exercicis · criteri 5.8</p>
+  </div>
+  <div class="ex-block-body">
+    <p class="src-note">Font: wiki del mòdul — <a href="https://wikiserver.infomerce.es/index.php/M2_-_Bases_de_dades_/_Exercicis_UF3:_PL-SQL-2" target="_blank" rel="noopener">Exercicis UF3: PL-SQL-2</a>.</p>
+    <h3 class="ex-part">A. Creació de disparadors</h3>
+    <div class="ex-intro-w">
+        <p class="wl l0">En aquesta pràctica, crearàs disparadors de sentencia i de fila. També crearàs procediments que es cridaran des de els disparadors.</p>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">1</div><div class="ex-body">
+        <p class="wl">Les files de la taula JOBS emmagatzemen  els salaris mínims i màxims permesos per als diferents valors de JOB_ID. Escriu un codi per garantir que el salari dels empleats estigui dins del rang permés pel seu tipus de treball, per a operacions de inserció i actualització.</p>
+        <p class="wl l1">a) Crea un procediment anomenat CHECK_SALARY, de la següent forma:</p>
+        <p class="wl l2">i) El procediment accepta dos paràmetres, un per a la cadena de l'identificador de treball del empleat i l'altre per al salari.</p>
+        <p class="wl l2">ii) El procediment utilitza l'identificador de treball per a determinar el salari mínim i màxim per al treball especificat.</p>
+        <p class="wl l2">iii) Si el paràmetre del salari, mínim i màxim inclosos, no es troba dins del rang de salaris, apareixerà una excepció d'aplicació amb el missatge “Invalid salary &lt;sal&gt;. Salaries for job &lt;jobid&gt; must be between &lt;min&gt; and &lt;max&gt;.” Substitueix els diferents elements del missatge per els valors que proporcionen els paràmetres i les variables omplerts amb consultes. Guarda l'arxiu.</p>
+        <p class="wl l1">b) Crea un disparador anomenat CHECK_SALARY_TRG en la taula EMPLOYEES que arranqui davant d'una operació INSERT o UPDATE en cada fila:</p>
+        <p class="wl l2">i) El disparador ha de cridar al procediment CHECK_SALARY per executar la lògica de negoci.</p>
+        <p class="wl l2">ii) El disparador ha de transferir el nou identificador de treball i salari als paràmetres de procediment.</p>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">2</div><div class="ex-body">
+        <p class="wl">Prova el disparador CHECK_SAL_TRG utilitzant els següents casos:</p>
+        <p class="wl l1">a) Utilitza el procediment EMP_PKG.ADD_EMPLOYEE per afegir a la empleada Eleanor Beh al departament 30. Què succeeix? ¿Per què?</p>
+        <p class="wl l1">b) Actualitza el salari de l'empleat 115 a 2.000 dòlars. En un altre operació d'actualització, canvia l'identificador de treball de l'empleat a HR_REP. Què succeeix en cada cas?</p>
+        <p class="wl l1">c) Actualitza el salari de l'empleat 115 a 2.800 dòlars. Què succeeix?</p>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">3</div><div class="ex-body">
+        <p class="wl">Actualitza el disparador CHECK_SALARY_TRG per a que arranqui només quan els valors de l'identificador de treball o el salari hagin canviat en realitat.</p>
+        <p class="wl l1">a) Implanta la regla de negoci utilizant una clàusula WHEN per comprovar si els valors JOB_ID o SALARY han canviat.</p>
+        <p class="wl l1"><strong>Nota:</strong> assegurat de que la condició manega NULL en els valors de OLD.column_name si es realitza una operació INSERT; si no es així, la operació d'inserció fallarà.</p>
+        <p class="wl l1">b) Comprova el disparador executant el procediment EMP_PKG.ADD_EMPLOYEE amb els següents valors de paràmetroes:</p>
+        <p class="wl l2">- p_first_name: 'Eleanor'</p>
+        <p class="wl l2">- p_last name: 'Beh'</p>
+        <p class="wl l2">- p_Email: 'EBEH'</p>
+        <p class="wl l2">- p_Job: 'IT_PROG'</p>
+        <p class="wl l2">- p_Sal: 5000</p>
+        <p class="wl l1">c) Actualitza als empleats amb un treball IT_PROG incrementant el seu salari en 2.000 dòlars. Què succeïx?</p>
+        <p class="wl l1">d) Actualitza a 9.000 dòlars el salari de Eleanor Beh.</p>
+        <p class="wl l1"><strong>Indicació:</strong> utilitza una sentencia UPDATE amb una subconsulta en la clàusula WHERE.  Què succeïx?</p>
+        <p class="wl l1">e) Canvia el treball de Eleanor Beh a ST_MAN utilitzant un altre sentencia UPDATE amb una subconsulta.  Què succeïx?</p>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">4</div><div class="ex-body">
+        <p class="wl">Se't demana que evitis que es suprimeixi als empleats durant les hores laborables.</p>
+        <p class="wl l1">a) Escriu un disparador de sentencia anomenat DELETE_EMP_TRG en la taula EMPLOYEES per evitar que les files es suprimeixin durant hores laborables entre setmana, es a dir, de las 9:00 a.m. a las 6:00 p.m.</p>
+        <p class="wl l1">b) Intenta suprimir els empleats amb JOB_ID SA_REP que no estiguin assignats a un departamento.</p>
+        <p class="wl l1"><strong>Indicació:</strong> empleat Grant amb identificador 178.</p>
+      </div></div>
+    </div>
+    <h3 class="ex-part">B. Creació de disparadors compostos, de DDL i d'events de base de dades</h3>
+    <div class="ex-intro-w">
+        <p class="wl l0">En aquesta pràctica, implantaràs una regla de negoci senzilla per garantir la integritat de les dades dels salaris dels empleats respecte al rang de salaris vàlids per als seus treballs. Crea un disparador per a aquesta regla. Durant aquest procés, els nous</p>
+        <p class="wl l0">disparadors donaran lloc a un efecte en cascada amb disparadors creats en la secció pràctica de la lliçó anterior. L'efecte en cascada originarà una excepció de taula mutant en la taula JOBS. A continuació, crea un paquet PL/SQL i disparadors addicionals per resoldre el problema de la taula mutant.</p>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">1</div><div class="ex-body">
+        <p class="wl">Els empleats reben un augment de sou automàticament si el salari mínim d'un treball s'augmenta a un valor superior que els seus salaris actuals. Implanta aquest requisit amb un procediment empaquetat al que cridi el disparador de la taula JOBS. Quan intenta actualitzar el salari mínim en la tabla JOBS e intenta actualitzar els salaris dels empleats, el disparador CHECK_SALARY intenta llegir la taula JOBS, que està subjecta a canvis i obtindrà una excepció de taula mutant que es resol creant u nou paquet i disparadors addicionals.</p>
+        <p class="wl l1">a) Actualitza el paquet EMP_PKG (que vas actualitzà per última vegada en la pràctica 8), de la següent forma:</p>
+        <p class="wl l2">i) Agrega un procediment anomenat SET_SALARY, que actualitzi els salaris dels empleats.</p>
+        <p class="wl l2">ii) El procediment SET_SALARY accepta els dos paràmetres següents: el identificador de treball de aquells salaris que pot ser s'hagin d'actualitzar i el nou salari mínim per a l'identificador del treball.</p>
+        <p class="wl l1">b) Crea un disparador de fila anomenat UPD_MINSALARY_TRG en la taula JOBS, que cridi al procediment EMP_PKG.SET_SALARY quan el salari mínim de la taula JOBS s'actualitzi per a un identificador de treball especificat.</p>
+        <p class="wl l1">c) Escriu una consulta per mostrar l'identificador d'empleat, el cognom, l'identificador de treball, el salari actual i el salari mínim per als empleats que siguin programadors, es a dir, el seu JOB_ID es 'IT_PROG'. A continuació, actualitza el salari mínim en la taula JOBS per a augmentar-lo en 1.000 dòlars. Què succeïx?</p>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">2</div><div class="ex-body">
+        <p class="wl">Per resoldre el problema de la taula mutant, crea JOBS_PKG per mantenir en memòria una copia de les files de la taula JOBS. A continuació, modifica el procediment CHECK_SALARY per utilitzar les dades del paquet en lloc d'emetre una consulta en una taula mutant per evitar la excepció. Hauràs de crear crear un disparador de sentencia BEFORE INSERT OR UPDATE en la taula EMPLOYEES per inicialitzar l'estat del paquet JOBS_PKG abans de que arranqui el disparador de fila CHECK_SALARY.</p>
+        <p class="wl l1">a) Crea un nou paquet anomenat JOBS_PKG amb la següent especificació:</p>
+        <pre class="wpre">PROCEDURE initialize;
+FUNCTION get_minsalary(jobid VARCHAR2) RETURN NUMBER;
+FUNCTION get_maxsalary(jobid VARCHAR2) RETURN NUMBER;
+PROCEDURE set_minsalary(jobid VARCHAR2,min_salary NUMBER);
+PROCEDURE set_maxsalary(jobid VARCHAR2,max_salary NUMBER);</pre>
+        <p class="wl l1">b) Implanta el cos de JOBS_PKG, com es detalla a continuació:</p>
+        <p class="wl l2">i) Declara una taula d'índex PL/SQL privada anomenada jobs_tab_type indexada per un tipus de cadena basada en JOBS.JOB_ID%TYPE.</p>
+        <p class="wl l2">ii) Declara una variable privada anomendad jobstab basada en jobs_tab_type.</p>
+        <p class="wl l2">iii) El procediment INITIALIZE llegeix les files en la taula JOBS amb un bucle de cursor y utilitza el valor JOB_ID per al índex jobstab que se li assigni a la fila corresponent.</p>
+        <p class="wl l2">iv) La funció GET_MINSALARY utilitza un paràmetre p_jobid com a índex per a jobstab i retorna min_salary per a aquest element.</p>
+        <p class="wl l2">v) La funció GET_MAXSALARY utilitza un paràmetre p_jobid com a índex per a jobstab y retorna max_salary per a aquest element.</p>
+        <p class="wl l2">vi) El procediment SET_MINSALARY utilitza su p_jobid com a índex per a jobstab amb el fi de definir el camp min_salary del seu element en el valor del paràmetre min_salary.</p>
+        <p class="wl l2">vii) El procediment SET_MAXSALARY utilitza su p_jobid com a índex per a jobstab amb el fi de definir el camp max_salary del seu element en el valor del paràmetre max_salary.</p>
+        <p class="wl l1">c) Copia el procediment CHECK_SALARY de la pràctica 10, exercici 1a, i modifica el codi substituint la consulta de la taula JOBS amb  sentencies per definir les variables locals minsal y maxsal amb valors de les dades JOBS_PKG cridant a les funcions GET_*SALARY adequades. Aquest pas ha d'eliminar l'excepció de disparador mutant.</p>
+        <p class="wl l1">d) Implanta un disparador de sentencia BEFORE INSERT OR UPDATE anomenat INIT_JOBPKG_TRG que utilitzi la sintaxis CALL per cridar al procediment JOBS_PKG.INITIALIZE, amb la finalitat de garantir que l'estat del paquet sigui actual abans de que es realitzin les operacions DML.</p>
+        <p class="wl l1">e) Prova els canvis de codi executant la consulta per mostrar els empleats que son programadors i, a continuació, emet una sentencia de actualització per augmentar el salari mínim del tipus de treball IT_PROG en 1.000 en la taula JOBS. Després d'això, realitza una consulta dels empleats amb el tipus de treball IT_PROG per comprovar els canvis resultants. Els salaris de què empleats s'han definit en el mínim per als seus treballs?</p>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">3</div><div class="ex-body">
+        <p class="wl">Donat que CHECK_SALARY_TRG arranca el procediment CHECK_SALARY, abans d'afeir o actualitzar un empleat, has de comprovar si encara funciona com s'esperava.</p>
+        <p class="wl l1">a) Prova'l agregant un nou empleat mitjançant EMP_PKG.ADD_EMPLOYEE amb els següents paràmetres: (‘Steve’,‘Morse’, ‘SMORSE’, and sal =&gt; 6500). Què succeïx?</p>
+        <p class="wl l1">b) Per corregir el problema trobat al afegir o actualitzar un empleat:</p>
+        <p class="wl l2">i) Crea un disparador de sentencia BEFORE INSERT OR UPDATE anomenat EMPLOYEE_INITJOBS_TRG en la taula EMPLOYEES que cridi al procediment JOBS_PKG.INITIALIZE.</p>
+        <p class="wl l2">ii) Utilitza la sintaxis CALL en el cos del disparador.</p>
+        <p class="wl l1">c) Prova el disparador afegint l'empleat Steve Morse de nou. Confirma el registre afegint en la taula EMPLOYEES mostrant l'identificador d'empleat, el nom i el cognom, el salari, l'identificador de treball i el identificador de departament.</p>
+      </div></div>
+    </div>
+  </div>
+
+  <nav class="pager">
+    <a class="prev" href="AEA3_RA5_PLSQL_T8_paquets.html"><div class="pl">← Tema anterior</div><div class="pt">8. Paquets (PACKAGE)</div></a>
+  </nav>
+
+</div><!-- /wrap -->
+<script>
+/* ── Colorejador PL/SQL (comentaris i cadenes es tokenitzen junts) ── */
+function colorPL(src){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return src.split(/(--[^\n]*|'[^'\n]*')/).map((t,i)=>{
+    if(i%2) return t.startsWith('--')?'<span class="cmt">'+esc(t)+'</span>':'<span class="str">'+esc(t)+'</span>';
+    t=esc(t);
+    t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
+    t=t.replace(/\b(DECLARE|BEGIN|END|EXCEPTION|IS|AS|RETURN|RETURNS|CREATE\s+OR\s+REPLACE|CREATE|REPLACE|PROCEDURE|FUNCTION|PACKAGE\s+BODY|PACKAGE|TRIGGER|CURSOR|TYPE|RECORD|TABLE|INDEX\s+BY|IF|THEN|ELSIF|ELSE|END\s+IF|CASE|WHEN|END\s+CASE|LOOP|EXIT\s+WHEN|EXIT|END\s+LOOP|WHILE|FOR|IN|REVERSE|CONTINUE|RAISE|RAISE_APPLICATION_ERROR|PRAGMA|EXCEPTION_INIT|SELECT|FROM|WHERE|AND|OR|NOT|INTO|INSERT|UPDATE|DELETE|SET|VALUES|COMMIT|ROLLBACK|SAVEPOINT|NULL|TRUE|FALSE|BEFORE|AFTER|INSTEAD\s+OF|FOR\s+EACH\s+ROW|OF|ON|OPEN|FETCH|CLOSE|EXECUTE|DROP|ALTER|ENABLE|DISABLE|CONSTANT|NOT\s+NULL|DEFAULT|OUT|IN\s+OUT)\b/gi,'<span class="kw">$1</span>');
+    t=t.replace(/\b(VARCHAR2|NUMBER|DATE|BOOLEAN|CHAR|INTEGER|PLS_INTEGER|BINARY_INTEGER|CLOB|BLOB|ROWTYPE|TYPE|%TYPE|%ROWTYPE|%FOUND|%NOTFOUND|%ROWCOUNT|%ISOPEN)\b/gi,'<span class="typ">$1</span>');
+    t=t.replace(/\b(DBMS_OUTPUT\.PUT_LINE|DBMS_OUTPUT\.PUT|DBMS_OUTPUT\.NEW_LINE|SQLERRM|SQLCODE|NVL|TO_CHAR|TO_DATE|TO_NUMBER|SYSDATE|ROUND|TRUNC|UPPER|LOWER|LENGTH|SUBSTR|MOD|COUNT|SUM|AVG|MAX|MIN|NEXT_DAY|ADD_MONTHS)\b/gi,'<span class="fn">$1</span>');
+    return t;
+  }).join('');
+}
+
+const CODES={
+e13:`-- Primer: taula d'auditoria per guardar canvis salarials
+CREATE TABLE audit_salary (
+  audit_id    NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  employee_id NUMBER,
+  old_salary  NUMBER,
+  new_salary  NUMBER,
+  changed_by  VARCHAR2(50),
+  changed_at  DATE DEFAULT SYSDATE
+);
+
+-- Trigger BEFORE UPDATE: valida el nou salari
+CREATE OR REPLACE TRIGGER trg_val_salari
+BEFORE UPDATE OF salary ON employees
+FOR EACH ROW
+BEGIN
+  -- No permetre baixada de salari de més del 10%
+  IF :NEW.salary < :OLD.salary * 0.90 THEN
+    RAISE_APPLICATION_ERROR(-20020,
+      'No es pot reduir el salari més d''un 10%. ' ||
+      'Salari actual: ' || :OLD.salary ||
+      ', nou: ' || :NEW.salary);
+  END IF;
+END trg_val_salari;
+/
+
+-- Trigger AFTER UPDATE: registre d'auditoria
+CREATE OR REPLACE TRIGGER trg_audit_salari
+AFTER UPDATE OF salary ON employees
+FOR EACH ROW
+WHEN (NEW.salary != OLD.salary)    -- condició: només si canvia
+BEGIN
+  INSERT INTO audit_salary (employee_id, old_salary, new_salary, changed_by)
+  VALUES (:NEW.employee_id, :OLD.salary, :NEW.salary, USER);
+END trg_audit_salari;
+/`,
+e14:`-- Vista que combina employees i departments (no actualitzable directament)
+CREATE OR REPLACE VIEW v_emp_dept AS
+  SELECT e.employee_id, e.last_name, e.salary,
+         d.department_id, d.department_name
+  FROM   employees e JOIN departments d
+         ON e.department_id = d.department_id;
+
+-- Trigger INSTEAD OF per permetre INSERTs sobre la vista
+CREATE OR REPLACE TRIGGER trg_ins_emp_dept
+INSTEAD OF INSERT ON v_emp_dept
+FOR EACH ROW
+DECLARE
+  v_dept_id NUMBER;
+BEGIN
+  -- Verificar si el departament existeix, sinó crear-lo
+  BEGIN
+    SELECT department_id INTO v_dept_id
+    FROM   departments
+    WHERE  department_name = :NEW.department_name;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      v_dept_id := :NEW.department_id;
+      INSERT INTO departments (department_id, department_name)
+      VALUES (v_dept_id, :NEW.department_name);
+  END;
+
+  -- Inserir l'empleat a la taula base
+  INSERT INTO employees (employee_id, last_name, salary,
+                          email, hire_date, job_id, department_id)
+  VALUES (:NEW.employee_id, :NEW.last_name, :NEW.salary,
+          UPPER(:NEW.last_name), SYSDATE, 'AD_ASST', v_dept_id);
+END trg_ins_emp_dept;
+/`
+};
+Object.keys(CODES).forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.innerHTML=colorPL(CODES[id]);
+});
+
+/* ── Exercici 1 ── */
+const E1=[
+  {t:'Quina secció d\'un bloc PL/SQL és OBLIGATÒRIA?', opts:['DECLARE','BEGIN ... END','EXCEPTION','Les tres'], ans:1,
+   exp:'Només BEGIN ... END és obligatòria. DECLARE i EXCEPTION són opcionals.'},
+  {t:'Quin és l\'efecte de %TYPE en la declaració d\'una variable?', opts:['Copia el valor de la columna','Hereta el tipus de dades de la columna referenciada','Declara la variable com a NOT NULL','Crea un registre de tipus taula'], ans:1,
+   exp:'%TYPE hereta automàticament el tipus de la columna. Si la columna canvia de VARCHAR2 a CHAR, la variable s\'adapta sense tocar el codi.'},
+  {t:'Quina diferència hi ha entre LOOP bàsic i WHILE LOOP?', opts:['No n\'hi ha cap','LOOP sempre s\'executa almenys una vegada; WHILE pot no executar-se mai','WHILE executa almenys una vegada; LOOP pot no executar-se mai','LOOP no admet EXIT WHEN'], ans:1,
+   exp:'LOOP s\'executa fins que es troba un EXIT WHEN (almenys una volta). WHILE avalua la condició ABANS: si és falsa des del principi, no s\'executa cap vegada.'},
+  {t:'Pots usar el tipus BOOLEAN d\'una variable PL/SQL directament en una clàusula WHERE d\'una sentència SQL?', opts:['Sí, directament','No, BOOLEAN no existeix a SQL d\'Oracle','Sí, amb TO_CHAR prèviament','Sí, però cal posar-lo entre cometes'], ans:1,
+   exp:'BOOLEAN és un tipus exclusiu de PL/SQL. SQL d\'Oracle no el reconeix. Per usar un valor booleà en SQL cal convertir-lo a CHAR o NUMBER prèviament.'},
+  {t:'Quan es fa el CLOSE automàtic d\'un cursor en un FOR cursor LOOP?', opts:['Mai, cal fer CLOSE manualment','Quan s\'han llegit totes les files (bucle acaba)','Quan es crida EXIT WHEN','Quan es fa COMMIT'], ans:1,
+   exp:'El FOR cursor LOOP gestiona OPEN, FETCH i CLOSE automàticament. El CLOSE es fa quan el bucle finalitza (totes les files llegides o EXIT).'}
+];
+
+/* ── Exercici 2 ── */
+const E2=[
+  {t:'Un SELECT INTO retorna 3 files. Quina excepció es llança automàticament?', opts:['NO_DATA_FOUND','TOO_MANY_ROWS','VALUE_ERROR','DUP_VAL_ON_INDEX'], ans:1,
+   exp:'SELECT INTO espera exactament 1 fila. Si en troba 0 → NO_DATA_FOUND. Si en troba > 1 → TOO_MANY_ROWS.'},
+  {t:'Tens un cursor explícit obert. Fas FETCH i %NOTFOUND retorna TRUE. Quantes files nous ha llegit aquest FETCH?', opts:['Una fila','Cap fila (no hi ha més)','Totes les pendents','Depèn de %ROWCOUNT'], ans:1,
+   exp:'%NOTFOUND = TRUE vol dir que l\'últim FETCH no ha recuperat cap nova fila: el cursor ha arribat al final del conjunt de resultats.'},
+  {t:'Quin és l\'ordre correcte del cicle de vida d\'un cursor explícit?', opts:['DECLARE → OPEN → FETCH → CLOSE','OPEN → DECLARE → FETCH → CLOSE','DECLARE → FETCH → OPEN → CLOSE','OPEN → FETCH → CLOSE (sense DECLARE)'], ans:0,
+   exp:'DECLARE (secció DECLARE del bloc) → OPEN (executar la query) → FETCH repetit fins %NOTFOUND → CLOSE (alliberar recursos).'},
+  {t:'Executes RAISE_APPLICATION_ERROR(-20005, \'Error de negoci\'). Quin codi d\'error rep el client?', opts:['ORA-20005','ORA-06512','ORA-00001','SQLCODE = 0'], ans:0,
+   exp:'RAISE_APPLICATION_ERROR llança un error amb el codi que li passes (ha d\'estar entre -20000 i -20999). El client veu ORA-20005 amb el missatge indicat.'}
+];
+
+/* ── Exercici 3 ── */
+const E3=[
+  {t:'Vols un codi PL/SQL reutilitzable que faci un càlcul i retorni el resultat. Quin tipus de subprograma tries?', opts:['Procediment (PROCEDURE)','Funció (FUNCTION)','Trigger (TRIGGER)','Paquet (PACKAGE)'], ans:1,
+   exp:'Una FUNCTION retorna un valor i es pot cridar dins d\'expressions SQL o PL/SQL. Ideal per a càlculs reutilitzables.'},
+  {t:'Vols que cada INSERT sobre la taula ORDERS actualitzi automàticament el stock de la taula PRODUCTS. Quin objecte PL/SQL uses?', opts:['Funció','Procediment','Trigger AFTER INSERT','Paquet'], ans:2,
+   exp:'Un TRIGGER s\'executa automàticament com a resposta a un event (INSERT en aquest cas). AFTER INSERT permet llegir els valors nous amb :NEW.'},
+  {t:'Tens 10 procediments i 5 funcions relacionades amb la gestió de factures. Com les organitzes millor?', opts:['Com a objectes independents a la BD','En un PACKAGE de facturació','En un bloc anònim gran','Com a triggers de la taula factures'], ans:1,
+   exp:'Un PACKAGE agrupa subprogrames relacionats, millora el rendiment (es carrega sencer a memòria) i permet elements privats no accessibles des de fora.'},
+  {t:'Vols permetre INSERTs sobre una vista que uneix employees i departments (que normalment no és actualitzable). Quin trigger uses?', opts:['BEFORE UPDATE','AFTER INSERT FOR EACH ROW','INSTEAD OF INSERT','BEFORE INSERT ON cada taula'], ans:2,
+   exp:'INSTEAD OF substititueix l\'operació DML sobre la vista per codi PL/SQL que tu controles, distribuint els canvis a les taules base.'}
+];
+
+/* ── Exercici 4 ── */
+const E4=[
+  {ctx:'Escriu un bloc anònim que recorri tots els empleats del departament 60 amb un cursor explícit i mostri el nom i salari de cadascun. Calcula i mostra la suma total de salaris.',
+   code:`DECLARE
+  CURSOR c_it IS
+    SELECT last_name, salary
+    FROM   employees
+    WHERE  department_id = 60
+    ORDER BY salary DESC;
+
+  v_total NUMBER := 0;
+BEGIN
+  FOR emp IN c_it LOOP
+    DBMS_OUTPUT.PUT_LINE(emp.last_name || ' — ' || emp.salary);
+    v_total := v_total + emp.salary;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Suma total: ' || v_total);
+END;
+/`,
+   note:'Criteri 5.9 — Cursor FOR LOOP: gestiona OPEN/FETCH/CLOSE automàticament. La variable emp és implícitament de tipus c_it%ROWTYPE. La suma s\'acumula fora del LOOP.'},
+  {ctx:'Crea una funció RANG_SALARIAL que, donat un EMPLOYEE_ID, retorni el text "Baix", "Mig" o "Alt" en funció del salari (< 5000 = Baix, 5000–10000 = Mig, > 10000 = Alt). Si l\'empleat no existeix, retorna NULL.',
+   code:`CREATE OR REPLACE FUNCTION rang_salarial(
+  p_emp_id IN employees.employee_id%TYPE
+) RETURN VARCHAR2 IS
+  v_sal  employees.salary%TYPE;
+BEGIN
+  SELECT salary INTO v_sal
+  FROM   employees
+  WHERE  employee_id = p_emp_id;
+
+  RETURN CASE
+           WHEN v_sal < 5000  THEN 'Baix'
+           WHEN v_sal <= 10000 THEN 'Mig'
+           ELSE                     'Alt'
+         END;
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN RETURN NULL;
+END rang_salarial;
+/
+
+-- Verificació
+SELECT last_name, salary, rang_salarial(employee_id) rang
+FROM   employees WHERE department_id = 90;`,
+   note:'Criteri 5.6, 5.10 — Funció amb RETURN i gestió d\'excepcions. Es pot cridar directament en un SELECT SQL. CASE expression dins RETURN és una pràctica elegant.'},
+  {ctx:'Crea un trigger AFTER INSERT OR UPDATE OR DELETE sobre la taula DEPARTMENTS que registri a la taula LOG_DEPTS (dept_id, operacio, usuari, data_op) cada canvi. Usa INSERTING, UPDATING, DELETING per distingir l\'operació.',
+   code:`CREATE TABLE log_depts (
+  log_id     NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  dept_id    NUMBER,
+  operacio   VARCHAR2(10),
+  usuari     VARCHAR2(50),
+  data_op    DATE DEFAULT SYSDATE
+);
+/
+
+CREATE OR REPLACE TRIGGER trg_log_depts
+AFTER INSERT OR UPDATE OR DELETE ON departments
+FOR EACH ROW
+DECLARE
+  v_op VARCHAR2(10);
+BEGIN
+  IF    INSERTING THEN v_op := 'INSERT';
+  ELSIF UPDATING  THEN v_op := 'UPDATE';
+  ELSE                 v_op := 'DELETE';
+  END IF;
+
+  INSERT INTO log_depts (dept_id, operacio, usuari)
+  VALUES (
+    CASE WHEN DELETING THEN :OLD.department_id
+         ELSE               :NEW.department_id
+    END,
+    v_op, USER
+  );
+END trg_log_depts;
+/`,
+   note:'Criteri 5.8 — Trigger amb predicats condicionals INSERTING/UPDATING/DELETING. :OLD s\'usa per DELETE (el valor nou no existeix), :NEW per INSERT/UPDATE. USER retorna l\'usuari de la sessió actual.'},
+  {ctx:'Crea un procediment INFORME_DEPT que, donat un DEPARTMENT_ID, mostri per pantalla el nom del departament i la llista d\'empleats (nom i salari). Tracta l\'excepció si el departament no existeix.',
+   code:`CREATE OR REPLACE PROCEDURE informe_dept(
+  p_dept_id IN departments.department_id%TYPE
+) IS
+  v_dept_nom  departments.department_name%TYPE;
+  v_count     NUMBER := 0;
+BEGIN
+  -- Capçalera: nom del departament
+  SELECT department_name INTO v_dept_nom
+  FROM   departments
+  WHERE  department_id = p_dept_id;
+
+  DBMS_OUTPUT.PUT_LINE('=== ' || v_dept_nom || ' ===');
+
+  -- Llistat d'empleats
+  FOR emp IN (SELECT last_name, salary FROM employees
+              WHERE  department_id = p_dept_id
+              ORDER BY salary DESC) LOOP
+    DBMS_OUTPUT.PUT_LINE('  ' || emp.last_name || ' — ' || emp.salary);
+    v_count := v_count + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Total empleats: ' || v_count);
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    RAISE_APPLICATION_ERROR(-20030,
+      'El departament ' || p_dept_id || ' no existeix.');
+END informe_dept;
+/
+
+-- Execució
+BEGIN
+  informe_dept(90);
+  informe_dept(999);  -- llançarà error -20030
+END;
+/`,
+   note:'Criteri 5.6, 5.9, 5.10 — Combina: procediment, cursor FOR implícit, gestió d\'excepcions i RAISE_APPLICATION_ERROR per errors de negoci. El comptador permet saber si el departament és buit.'}
+];
+
+const QUIZ=[E3[1], E3[3]];
+const WRITE=[E4[2]];
+
+(function(){
+  const c=document.getElementById('quiz-cont');
+  if(c) QUIZ.forEach((d,i)=>{
+    const opts=d.opts.map((o,j)=>`<button class="qi-btn" onclick="checkQ(this,${i},${j})">${o.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</button>`).join('');
+    const div=document.createElement('div'); div.className='qi';
+    div.innerHTML=`<div class="qi-text">${i+1}. ${d.t}</div><div class="qi-opts">${opts}</div><div class="qi-fb" id="qf${i}"></div>`;
+    c.appendChild(div);
+  });
+  const w=document.getElementById('write-cont');
+  if(w) WRITE.forEach((d,i)=>{
+    const div=document.createElement('div'); div.className='ri';
+    div.innerHTML=`<div class="ri-q"><div class="ri-q-text"><strong>${i+1}.</strong> ${d.ctx}</div><button class="ri-btn" onclick="reveal(this,'wa${i}')">▶ Veure solució PL/SQL</button></div><div class="ri-ans" id="wa${i}"><div class="ri-ans-label">Solució</div><pre class="sql-out">${colorPL(d.code)}</pre><div class="ri-note">${d.note}</div></div>`;
+    w.appendChild(div);
+  });
+})();
+function checkQ(btn,i,choice){
+  const d=QUIZ[i],fb=document.getElementById('qf'+i);
+  const btns=btn.closest('.qi-opts').querySelectorAll('.qi-btn'); btns.forEach(b=>b.disabled=true);
+  if(choice===d.ans){btn.classList.add('ok');fb.className='qi-fb ok';fb.textContent='✓ Correcte! '+d.exp;}
+  else{btn.classList.add('fail');btns[d.ans].classList.add('ok');fb.className='qi-fb fail';fb.textContent='✗ Incorrecte. '+d.exp;}
+}
+function reveal(btn,id){document.getElementById(id).classList.add('show');btn.style.display='none';}
+</script>
+</body>
+</html>

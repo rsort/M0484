@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEA3 · Gestió d'excepcions — MP0484 Bases de dades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#f7f5f0; --card:#ffffff; --ink:#1c1917; --ink-2:#57534e; --ink-3:#a8a29e;
+      --border:#e7e5e4; --accent:#9a3412; --accent-mid:#c2410c; --accent-bg:#fff7ed; --accent-bdr:#fed7aa;
+      --blue:#1e40af; --blue-bg:#eff6ff; --blue-bdr:#bfdbfe;
+      --green:#166534; --green-bg:#f0fdf4; --green-bdr:#bbf7d0;
+      --red:#991b1b; --red-bg:#fef2f2; --red-bdr:#fecaca;
+      --yellow:#713f12; --yellow-bg:#fefce8; --yellow-bdr:#fef08a;
+      --purple:#5b21b6; --purple-bg:#f5f3ff; --purple-bdr:#ddd6fe;
+      --code-bg:#1e293b; --code-text:#e2e8f0; --r:10px; --r-sm:6px;
+    }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; font-size:16px; }
+    .wrap { max-width:860px; margin:0 auto; padding:0 24px 80px; }
+    /* HEADER */
+    .page-header { padding:48px 0 36px; border-bottom:1.5px solid var(--border); margin-bottom:52px; }
+    .meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .badge { font-size:11px; font-weight:600; padding:3px 11px; border-radius:20px; letter-spacing:.05em; text-transform:uppercase; }
+    .b-course { background:var(--ink); color:#fff; }
+    .b-ra { background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); }
+    .b-act { background:var(--accent-mid); color:#fff; }
+    .b-new { background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .page-title { font-family:'DM Serif Display',Georgia,serif; font-size:clamp(2rem,5vw,2.8rem); line-height:1.15; margin-bottom:10px; }
+    .page-sub { font-size:17px; color:var(--ink-2); margin-bottom:24px; }
+    .obj-box { display:flex; gap:14px; align-items:flex-start; background:var(--accent-bg); border:1px solid var(--accent-bdr); border-radius:var(--r); padding:18px 22px; }
+    .obj-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+    .obj-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-mid); margin-bottom:4px; }
+    .obj-text { font-size:14px; color:var(--ink-2); }
+    /* NAV INDEX */
+    .toc { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 24px; margin-bottom:52px; }
+    .toc-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); margin-bottom:14px; }
+    .toc-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; }
+    .toc-item { font-size:13px; color:var(--blue); text-decoration:none; padding:3px 0; display:flex; align-items:center; gap:6px; }
+    .toc-item:hover { color:var(--accent); }
+    .toc-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); min-width:20px; }
+    @media (max-width:600px){ .toc-grid { grid-template-columns:1fr; } }
+    /* PART DIVIDER */
+    .part-divider { background:var(--ink); color:#fff; border-radius:var(--r); padding:20px 28px; margin:60px 0 40px; display:flex; align-items:center; gap:16px; }
+    .part-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#a8a29e; }
+    .part-title { font-family:'DM Serif Display',serif; font-size:1.4rem; margin-top:2px; }
+    .part-icon { font-size:2rem; }
+    /* SECTIONS */
+    .section { margin-bottom:60px; }
+    .sec-head { display:flex; align-items:flex-start; gap:16px; margin-bottom:28px; }
+    .sec-num { font-family:'DM Serif Display',serif; font-size:3rem; color:var(--border); line-height:1; flex-shrink:0; user-select:none; }
+    .sec-title { font-family:'DM Serif Display',Georgia,serif; font-size:1.5rem; line-height:1.3; }
+    .sec-sub { font-size:13px; color:var(--ink-3); margin-top:3px; }
+    .lead { font-size:14px; color:var(--ink-2); margin-bottom:18px; line-height:1.6; }
+    .lead code, p code, li code, td code { font-family:'JetBrains Mono',monospace; font-size:12px; background:var(--accent-bg); padding:1px 6px; border-radius:3px; color:var(--accent); }
+    /* IBOXES */
+    .ibox { border-radius:var(--r); padding:16px 20px; margin-bottom:20px; }
+    .ibox-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .ibox-text { font-size:14px; line-height:1.65; }
+    .ibox.blue { background:var(--blue-bg); border:1px solid var(--blue-bdr); }
+    .ibox.green { background:var(--green-bg); border:1px solid var(--green-bdr); }
+    .ibox.yellow { background:var(--yellow-bg); border:1px solid var(--yellow-bdr); }
+    .ibox.red { background:var(--red-bg); border:1px solid var(--red-bdr); }
+    .ibox.purple { background:var(--purple-bg); border:1px solid var(--purple-bdr); }
+    .ibox.blue .ibox-label, .ibox.blue .ibox-text { color:var(--blue); }
+    .ibox.green .ibox-label, .ibox.green .ibox-text { color:var(--green); }
+    .ibox.yellow .ibox-label, .ibox.yellow .ibox-text { color:var(--yellow); }
+    .ibox.red .ibox-label, .ibox.red .ibox-text { color:var(--red); }
+    .ibox.purple .ibox-label, .ibox.purple .ibox-text { color:var(--purple); }
+    .ibox code { background:#ffffffaa; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 6px; border-radius:3px; }
+    /* CODE */
+    .demo { margin-bottom:24px; }
+    .demo-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--ink-3); margin-bottom:8px; }
+    .sql-out { font-family:'JetBrains Mono',monospace; font-size:13px; background:var(--code-bg); color:var(--code-text); padding:16px 20px; border-radius:var(--r-sm); line-height:1.85; white-space:pre; margin:0; overflow-x:auto; }
+    .exp-box { background:var(--accent-bg); border:1px solid var(--accent-bdr); border-left:3px solid var(--accent-mid); border-radius:0 var(--r-sm) var(--r-sm) 0; padding:13px 16px; margin-top:10px; }
+    .exp-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent-mid); margin-bottom:5px; }
+    .exp-text { font-size:13px; color:var(--ink-2); line-height:1.6; }
+    .exp-text code { background:#fff; font-family:'JetBrains Mono',monospace; font-size:12px; padding:1px 5px; border-radius:3px; }
+    /* PL/SQL colors */
+    .kw  { color:#fbbf24; font-weight:500; }
+    .fn  { color:#a78bfa; }
+    .str { color:#4ade80; }
+    .num { color:#f472b6; }
+    .cmt { color:#64748b; font-style:italic; }
+    .typ { color:#38bdf8; }
+    /* TABLE */
+    .tbl-wrap { background:var(--card); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; margin-bottom:20px; }
+    .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+    .tbl th { text-align:left; padding:9px 14px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); border-bottom:1.5px solid var(--border); background:#fafaf8; }
+    .tbl td { padding:9px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .tbl tr:last-child td { border-bottom:none; }
+    .tbl td.mono { font-family:'JetBrains Mono',monospace; font-size:12px; }
+    .tbl td.desc { font-size:13px; }
+    /* BLOCK DIAGRAM */
+    .block-diagram { display:grid; grid-template-columns:1fr; gap:0; margin:16px 0 20px; border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; }
+    .block-part { padding:10px 16px; font-family:'JetBrains Mono',monospace; font-size:12px; border-bottom:1px dashed var(--border); }
+    .block-part:last-child { border-bottom:none; }
+    .block-part.mandatory { background:var(--blue-bg); color:var(--blue); }
+    .block-part.optional { background:#fafaf8; color:var(--ink-2); }
+    .block-part .tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px; }
+    /* CMP GRID */
+    .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+    .cmp { background:var(--card); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px; }
+    .cmp h4 { font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--accent); margin-bottom:8px; }
+    .cmp p { font-size:12px; color:var(--ink-2); line-height:1.5; }
+    @media (max-width:600px){ .cmp-grid { grid-template-columns:1fr; } }
+    /* EXERCICIS */
+    .ex-block-head { background:var(--ink); color:#fff; border-radius:var(--r) var(--r) 0 0; padding:22px 28px; margin-top:56px; }
+    .ex-block-title { font-family:'DM Serif Display',serif; font-size:1.5rem; margin-bottom:4px; }
+    .ex-block-sub { font-size:13px; color:#a8a29e; }
+    .ex-block-body { background:var(--card); border:1px solid var(--border); border-top:none; border-radius:0 0 var(--r) var(--r); padding:28px; }
+    .exercise { margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+    .exercise:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .ex-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+    .ex-num { min-width:30px; height:30px; background:var(--accent-mid); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0; margin-top:2px; }
+    .ex-name { font-weight:600; font-size:15px; color:var(--ink); }
+    .ex-level { font-size:12px; color:var(--ink-3); margin-top:2px; }
+    .ex-intro { font-size:13px; color:var(--ink-2); margin-bottom:16px; }
+    .qi { padding:14px 16px; border-radius:var(--r-sm); border:1px solid var(--border); background:#fafaf9; margin-bottom:10px; }
+    .qi-text { font-size:14px; margin-bottom:10px; color:var(--ink); }
+    .qi-opts { display:flex; gap:8px; flex-wrap:wrap; }
+    .qi-btn { padding:6px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); background:#fff; cursor:pointer; font-size:13px; font-family:'DM Sans',sans-serif; color:var(--ink-2); transition:border-color .12s,background .12s; }
+    .qi-btn:hover:not(:disabled) { border-color:var(--ink); color:var(--ink); }
+    .qi-btn:disabled { cursor:default; }
+    .qi-btn.ok { background:var(--green-bg); border-color:var(--green-bdr); color:var(--green); }
+    .qi-btn.fail { background:var(--red-bg); border-color:var(--red-bdr); color:var(--red); }
+    .qi-fb { font-size:12px; margin-top:10px; padding:7px 11px; border-radius:var(--r-sm); display:none; }
+    .qi-fb.ok { display:block; background:var(--green-bg); color:var(--green); border:1px solid var(--green-bdr); }
+    .qi-fb.fail { display:block; background:var(--red-bg); color:var(--red); border:1px solid var(--red-bdr); }
+    .ri { border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; margin-bottom:12px; }
+    .ri-q { padding:14px 18px; background:#fafaf9; }
+    .ri-q-text { font-size:14px; color:var(--ink); margin-bottom:4px; }
+    .ri-btn { display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:6px 15px; border:1.5px solid var(--accent-bdr); border-radius:var(--r-sm); background:var(--accent-bg); color:var(--accent); cursor:pointer; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:600; transition:background .12s,color .12s,border-color .12s; }
+    .ri-btn:hover { background:var(--accent-mid); color:#fff; border-color:var(--accent-mid); }
+    .ri-ans { display:none; padding:16px 18px; background:var(--accent-bg); border-top:1px solid var(--accent-bdr); }
+    .ri-ans.show { display:block; }
+    .ri-ans-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin-bottom:8px; }
+    .ri-note { font-size:13px; color:var(--ink-2); margin-top:10px; line-height:1.55; }
+
+    /* NAVEGACIÓ */
+    .crumbs { font-size:13px; color:var(--ink-3); padding-top:28px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .crumbs a { color:var(--blue); text-decoration:none; }
+    .crumbs a:hover { color:var(--accent); }
+    .crumbs .sep { color:var(--ink-3); }
+    .page-header.compact { padding-top:20px; }
+    .b-part { background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-bdr); }
+    .pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:48px; }
+    .pager a { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:14px 18px; text-decoration:none; color:var(--ink); transition:border-color .15s; }
+    .pager a:hover { border-color:var(--accent); }
+    .pager .pl { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); }
+    .pager .pt { font-size:14px; font-weight:600; }
+    .pager .next { text-align:right; grid-column:2; }
+    @media (max-width:600px){ .pager { grid-template-columns:1fr; } .pager .next { grid-column:1; } }
+    /* FITXES */
+    .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1.5px solid var(--border); border-radius:var(--r); padding:20px 22px 16px; text-decoration:none; color:var(--ink); display:flex; flex-direction:column; transition:border-color .15s,box-shadow .15s; }
+    .card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,.08); }
+    .card-header { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .card-num { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; background:var(--accent-bg); color:var(--accent); border:1px solid var(--accent-bdr); padding:2px 8px; border-radius:4px; }
+    .card-tag { font-size:11px; background:var(--blue-bg); color:var(--blue); border:1px solid var(--blue-bdr); padding:2px 7px; border-radius:4px; font-weight:500; }
+    .card-title { font-weight:600; font-size:16px; margin-bottom:6px; }
+    .card-text { font-size:13px; color:var(--ink-2); flex:1; line-height:1.55; margin-bottom:14px; }
+    .card-text code { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--accent-bg); padding:1px 5px; border-radius:3px; color:var(--accent); }
+    .card-foot { display:flex; justify-content:space-between; font-size:12px; gap:8px; }
+    .card-foot .crit { color:var(--ink-3); }
+    .card-foot .go { color:var(--accent); font-weight:600; white-space:nowrap; }
+    .cards.two { grid-template-columns:1fr 1fr; }
+    @media (max-width:640px){ .cards.two { grid-template-columns:1fr; } }
+    .card.big { padding:26px 28px 20px; }
+    .card.big .card-icon { font-size:2rem; margin-bottom:8px; }
+    .card.big .card-title { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.45rem; }
+    .card-list { list-style:none; margin:0 0 16px; font-size:13px; color:var(--ink-2); }
+    .card-list li { padding:3px 0; border-bottom:1px dashed var(--border); }
+    .card-list li:last-child { border-bottom:none; }
+    .card-list .n { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-3); margin-right:6px; }
+    /* EXERCICIS WIKI */
+    .ex-part { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.25rem; color:var(--ink); margin:8px 0 14px; padding-bottom:6px; border-bottom:2px solid var(--accent-bdr); }
+    .ex-part:not(:first-child) { margin-top:40px; }
+    .ex-sub { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-mid); margin:22px 0 10px; }
+    .ex-intro-w { font-size:14px; color:var(--ink-2); margin-bottom:22px; }
+    .exercise.wex { margin-bottom:26px; padding-bottom:26px; }
+    .ex-body { flex:1; min-width:0; }
+    .wl { font-size:14px; color:var(--ink); margin-bottom:6px; line-height:1.6; overflow-wrap:anywhere; }
+    .ex-head > div:last-child { min-width:0; }
+    .wl.l1 { padding-left:16px; } .wl.l2 { padding-left:34px; } .wl.l3 { padding-left:52px; }
+    .wl.bul::before { content:'•'; color:var(--accent-mid); margin-right:8px; }
+    .wpre { font-family:'JetBrains Mono',monospace; font-size:12.5px; background:#f5f5f4; color:var(--ink); border:1px solid var(--border); padding:12px 16px; border-radius:var(--r-sm); line-height:1.6; white-space:pre; overflow-x:auto; margin:8px 0 12px; }
+    .wfig { margin:10px 0 14px; }
+    .wfig img { width:100%; height:auto; border:1px solid var(--border); border-radius:var(--r-sm); background:#fff; display:block; }
+    .src-note { font-size:12px; color:var(--ink-3); margin-top:-8px; margin-bottom:22px; }
+    .src-note a { color:var(--blue); }
+    @media (max-width:600px){ .wex .ex-head { gap:10px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Inici</a> <span class="sep">›</span> <a href="AEA3_RA5_PLSQL.html">Extensió procedimental SQL</a> <span class="sep">›</span> <a href="AEA3_RA5_PLSQL_fonaments.html">Conceptes fonamentals</a> <span class="sep">›</span> <span>Tema 6</span></nav>
+
+  <header class="page-header compact">
+    <div class="meta-row">
+      <span class="badge b-course">DAW · MP0484 Bases de dades</span>
+      <span class="badge b-ra">AEA3 · RA5</span>
+      <span class="badge b-part">🧱 Conceptes fonamentals</span>
+      <span class="badge b-new">Tema 6</span>
+    </div>
+    <h1 class="page-title">Gestió d'excepcions</h1>
+    <p class="page-sub">Excepcions predefinides, <code>PRAGMA EXCEPTION_INIT</code>, excepcions d'usuari i <code>RAISE_APPLICATION_ERROR</code>.</p>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-title">Contingut d'aquest tema</div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#s6"><span class="toc-num">6</span>Teoria i exemples</a>
+      <a class="toc-item" href="#auto"><span class="toc-num">✓</span>Autoavaluació</a>
+      <a class="toc-item" href="#ex"><span class="toc-num">★</span>Exercicis del tema (2)</a>
+    </div>
+  </nav>
+
+  <!-- TEORIA -->
+  <section class="section" id="s6">
+    <div class="sec-head">
+      <span class="sec-num">6</span>
+      <div>
+        <h2 class="sec-title">Gestió d'excepcions</h2>
+        <p class="sec-sub">Criteri 5.10 — Capturar i tractar errors en temps d'execució</p>
+      </div>
+    </div>
+    <p class="lead">Una <strong>excepció</strong> és un error o condició anormal que interromp l'execució normal. PL/SQL permet capturar-les i actuar en conseqüència sense que el programa acabi abruptament.</p>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Excepció predefinida</th><th>Quan es llança</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">NO_DATA_FOUND</td><td class="desc">SELECT INTO no retorna cap fila</td></tr>
+          <tr><td class="mono">TOO_MANY_ROWS</td><td class="desc">SELECT INTO retorna més d'una fila</td></tr>
+          <tr><td class="mono">ZERO_DIVIDE</td><td class="desc">Divisió per zero</td></tr>
+          <tr><td class="mono">DUP_VAL_ON_INDEX</td><td class="desc">Violació de restricció UNIQUE o PK</td></tr>
+          <tr><td class="mono">VALUE_ERROR</td><td class="desc">Error de conversió o truncament de variable</td></tr>
+          <tr><td class="mono">OTHERS</td><td class="desc">Captura qualsevol excepció no tractada específicament</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="demo">
+      <div class="demo-label">Exemple 9 · Captura d'excepcions predefinides i pròpies</div>
+      <pre class="sql-out" id="e9"></pre>
+      <div class="exp-box"><div class="exp-label">Explicació</div><div class="exp-text">
+        La secció <code>EXCEPTION</code> conté un o més manejadors <code>WHEN excepció THEN</code>. <code>WHEN OTHERS THEN</code> ha d'anar sempre al final i captura tot el que no s'ha tractat. <code>SQLERRM</code> retorna el missatge d'error i <code>SQLCODE</code> el número. Les <strong>excepcions d'usuari</strong> es declaren com a variable de tipus <code>EXCEPTION</code> i es llancen manualment amb <code>RAISE</code>. <code>PRAGMA EXCEPTION_INIT</code> associa una excepció de l'usuari a un codi d'error d'Oracle.
+      </div></div>
+    </div>
+  </section>
+
+  <!-- AUTOAVALUACIÓ -->
+  <div class="ex-block-head" id="auto">
+    <h2 class="ex-block-title">Autoavaluació</h2>
+    <p class="ex-block-sub">Preguntes ràpides sobre la teoria del tema</p>
+  </div>
+  <div class="ex-block-body">
+    <div class="exercise">
+      <div class="ex-head"><div class="ex-num">✓</div><div>
+        <div class="ex-name">Comprova què has entès</div>
+        <div class="ex-level">Tria la resposta correcta</div>
+      </div></div>
+      <div id="quiz-cont"></div>
+    </div>
+  </div>
+
+  <!-- EXERCICIS -->
+  <div class="ex-block-head" id="ex">
+    <h2 class="ex-block-title">Exercicis del tema</h2>
+    <p class="ex-block-sub">2 exercicis · criteri 5.10</p>
+  </div>
+  <div class="ex-block-body">
+    <p class="src-note">Font: wiki del mòdul — <a href="https://wikiserver.infomerce.es/index.php/M2_-_Bases_de_dades_/_Exercicis_UF3:_PL-SQL" target="_blank" rel="noopener">Exercicis UF3: PL-SQL</a>.</p>
+    <h3 class="ex-part">A. Maneig d'excepcions</h3>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">1</div><div class="ex-body">
+        <p class="wl">En aquesta pràctica, escriuràs un bloc PL/SQL que apliqui una excepció predefinida per a processar un únic registre a la vegada. El bloc PL/SQL seleccionarà el nom de l'empleat amb un valor de salari determinat.</p>
+        <p class="wl l1">a) Executa l'odre de l'arxiu lab_05_01.sql per tornar a crear la taula messages.</p>
+        <p class="wl l1">b) En la secció de declaracions, declara dues variables: v_ename de tipus employees.last_name i v_emp_sal del tipus employees.salary.</p>
+        <p class="wl l1">Inicialitza l'última en 6000.</p>
+        <p class="wl l1">c) En la secció executable, recupera els cognoms dels empleats amb salaris iguals al valor de v_emp_sal. Si el salari introduït torna només una fila, afegeix en la taula messages el nom i el import del salari de l'empleat.</p>
+        <p class="wl l1"><strong>Nota:</strong> no utilitzis cursors explícits.</p>
+        <p class="wl l1">d) Si el salari introduït no torna cap fila, manega l'excepció amb un manegador d'excepcions adequat i afegeix en la taula messages el missatge "No employee with a salary of &lt;salary&gt;".</p>
+        <p class="wl l1">e) Si el salari introduït torna varies files, manega l'excepció amb un manegador d'excepcions adequat i afegeix en la taula messages el missatge "More than one employee with a salary of &lt;salary&gt;".</p>
+        <p class="wl l1">f) Manega qualsevol altra excepció amb un manegador d'excepcions adequat i afegix en la taula messages el missatge "Some other error ocurred".</p>
+        <p class="wl l1">g) Mostra les files de la taula messages per comprovar si el bloc PL/SQL s'ha executat correctament. La sortida és la següent:</p>
+        <figure class="wfig"><img src="img/plsql/M2UF3_MEP_1.png" alt="Maneig d'excepcions predefinides" style="max-width:300px" loading="lazy"></figure>
+        <p class="wl l1">h) Canvia el valor inicialitzat de v_emp_sal a 2000 i torna a executar. La sortida és la següent:</p>
+        <figure class="wfig"><img src="img/plsql/M2UF3_MEP_2.png" alt="Maneig d'excepcions predefinides" style="max-width:300px" loading="lazy"></figure>
+      </div></div>
+    </div>
+    <div class="exercise wex">
+      <div class="ex-head"><div class="ex-num">2</div><div class="ex-body">
+        <p class="wl">En aquesta pràctica, escriuràs un bloc PL/SQL que declari una excepció per a l'error de Oracle Server ORA-02292 (integrity constraint violated - child record found). El bloc comprovarà l'excepció i mostrarà el missatge d'error.</p>
+        <p class="wl l1">a) En la secció de declaracions, declara una excepció e_childrecord_exists.</p>
+        <p class="wl l1">Associa l'excepció declarada al error d'Oracle Server estàndard -02292.</p>
+        <p class="wl l1">b) En la secció executable, mostra "Deleting department 40...". Inclou una sentència DELETE per suprimir el departament amb department_id 40.</p>
+        <p class="wl l1">c) Inclou una secció d'excepcions per manegar l'excepció e_childrecord_exists i mostra el missatge adequat.</p>
+        <p class="wl l1">La sortida d'exemple és la següent:</p>
+        <figure class="wfig"><img src="img/plsql/M2UF3_MEP_3.png" alt="Maneig d'excepcions predefinides" style="max-width:500px" loading="lazy"></figure>
+      </div></div>
+    </div>
+  </div>
+
+  <nav class="pager">
+    <a class="prev" href="AEA3_RA5_PLSQL_T5_composts.html"><div class="pl">← Tema anterior</div><div class="pt">5. Tipus de dades composts</div></a>
+    <a class="next" href="AEA3_RA5_PLSQL_T7_procediments.html"><div class="pl">Tema següent →</div><div class="pt">7. Procediments i funcions</div></a>
+  </nav>
+
+</div><!-- /wrap -->
+<script>
+/* ── Colorejador PL/SQL (comentaris i cadenes es tokenitzen junts) ── */
+function colorPL(src){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return src.split(/(--[^\n]*|'[^'\n]*')/).map((t,i)=>{
+    if(i%2) return t.startsWith('--')?'<span class="cmt">'+esc(t)+'</span>':'<span class="str">'+esc(t)+'</span>';
+    t=esc(t);
+    t=t.replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
+    t=t.replace(/\b(DECLARE|BEGIN|END|EXCEPTION|IS|AS|RETURN|RETURNS|CREATE\s+OR\s+REPLACE|CREATE|REPLACE|PROCEDURE|FUNCTION|PACKAGE\s+BODY|PACKAGE|TRIGGER|CURSOR|TYPE|RECORD|TABLE|INDEX\s+BY|IF|THEN|ELSIF|ELSE|END\s+IF|CASE|WHEN|END\s+CASE|LOOP|EXIT\s+WHEN|EXIT|END\s+LOOP|WHILE|FOR|IN|REVERSE|CONTINUE|RAISE|RAISE_APPLICATION_ERROR|PRAGMA|EXCEPTION_INIT|SELECT|FROM|WHERE|AND|OR|NOT|INTO|INSERT|UPDATE|DELETE|SET|VALUES|COMMIT|ROLLBACK|SAVEPOINT|NULL|TRUE|FALSE|BEFORE|AFTER|INSTEAD\s+OF|FOR\s+EACH\s+ROW|OF|ON|OPEN|FETCH|CLOSE|EXECUTE|DROP|ALTER|ENABLE|DISABLE|CONSTANT|NOT\s+NULL|DEFAULT|OUT|IN\s+OUT)\b/gi,'<span class="kw">$1</span>');
+    t=t.replace(/\b(VARCHAR2|NUMBER|DATE|BOOLEAN|CHAR|INTEGER|PLS_INTEGER|BINARY_INTEGER|CLOB|BLOB|ROWTYPE|TYPE|%TYPE|%ROWTYPE|%FOUND|%NOTFOUND|%ROWCOUNT|%ISOPEN)\b/gi,'<span class="typ">$1</span>');
+    t=t.replace(/\b(DBMS_OUTPUT\.PUT_LINE|DBMS_OUTPUT\.PUT|DBMS_OUTPUT\.NEW_LINE|SQLERRM|SQLCODE|NVL|TO_CHAR|TO_DATE|TO_NUMBER|SYSDATE|ROUND|TRUNC|UPPER|LOWER|LENGTH|SUBSTR|MOD|COUNT|SUM|AVG|MAX|MIN|NEXT_DAY|ADD_MONTHS)\b/gi,'<span class="fn">$1</span>');
+    return t;
+  }).join('');
+}
+
+const CODES={
+e9:`DECLARE
+  v_lname   VARCHAR2(50);
+  v_sal     NUMBER;
+
+  -- Excepció d'usuari
+  e_salari_negatiu  EXCEPTION;
+
+  -- Associar excepció a codi d'error Oracle (ORA-00001 = DUP_VAL_ON_INDEX)
+  e_dup_key         EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_dup_key, -1);
+BEGIN
+  -- Pot llançar NO_DATA_FOUND o TOO_MANY_ROWS
+  SELECT last_name, salary
+  INTO   v_lname, v_sal
+  FROM   employees
+  WHERE  first_name = 'John';
+
+  IF v_sal < 0 THEN
+    RAISE e_salari_negatiu;               -- llancem excepció pròpia
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE(v_lname || ': ' || v_sal);
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('No s''ha trobat cap empleat "John".');
+  WHEN TOO_MANY_ROWS THEN
+    DBMS_OUTPUT.PUT_LINE('Hi ha més d''un "John". Useu employee_id.');
+  WHEN e_salari_negatiu THEN
+    DBMS_OUTPUT.PUT_LINE('Error: el salari no pot ser negatiu.');
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Error inesperat: ' || SQLERRM);
+END;
+/`
+};
+Object.keys(CODES).forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.innerHTML=colorPL(CODES[id]);
+});
+
+/* ── Exercici 1 ── */
+const E1=[
+  {t:'Quina secció d\'un bloc PL/SQL és OBLIGATÒRIA?', opts:['DECLARE','BEGIN ... END','EXCEPTION','Les tres'], ans:1,
+   exp:'Només BEGIN ... END és obligatòria. DECLARE i EXCEPTION són opcionals.'},
+  {t:'Quin és l\'efecte de %TYPE en la declaració d\'una variable?', opts:['Copia el valor de la columna','Hereta el tipus de dades de la columna referenciada','Declara la variable com a NOT NULL','Crea un registre de tipus taula'], ans:1,
+   exp:'%TYPE hereta automàticament el tipus de la columna. Si la columna canvia de VARCHAR2 a CHAR, la variable s\'adapta sense tocar el codi.'},
+  {t:'Quina diferència hi ha entre LOOP bàsic i WHILE LOOP?', opts:['No n\'hi ha cap','LOOP sempre s\'executa almenys una vegada; WHILE pot no executar-se mai','WHILE executa almenys una vegada; LOOP pot no executar-se mai','LOOP no admet EXIT WHEN'], ans:1,
+   exp:'LOOP s\'executa fins que es troba un EXIT WHEN (almenys una volta). WHILE avalua la condició ABANS: si és falsa des del principi, no s\'executa cap vegada.'},
+  {t:'Pots usar el tipus BOOLEAN d\'una variable PL/SQL directament en una clàusula WHERE d\'una sentència SQL?', opts:['Sí, directament','No, BOOLEAN no existeix a SQL d\'Oracle','Sí, amb TO_CHAR prèviament','Sí, però cal posar-lo entre cometes'], ans:1,
+   exp:'BOOLEAN és un tipus exclusiu de PL/SQL. SQL d\'Oracle no el reconeix. Per usar un valor booleà en SQL cal convertir-lo a CHAR o NUMBER prèviament.'},
+  {t:'Quan es fa el CLOSE automàtic d\'un cursor en un FOR cursor LOOP?', opts:['Mai, cal fer CLOSE manualment','Quan s\'han llegit totes les files (bucle acaba)','Quan es crida EXIT WHEN','Quan es fa COMMIT'], ans:1,
+   exp:'El FOR cursor LOOP gestiona OPEN, FETCH i CLOSE automàticament. El CLOSE es fa quan el bucle finalitza (totes les files llegides o EXIT).'}
+];
+
+/* ── Exercici 2 ── */
+const E2=[
+  {t:'Un SELECT INTO retorna 3 files. Quina excepció es llança automàticament?', opts:['NO_DATA_FOUND','TOO_MANY_ROWS','VALUE_ERROR','DUP_VAL_ON_INDEX'], ans:1,
+   exp:'SELECT INTO espera exactament 1 fila. Si en troba 0 → NO_DATA_FOUND. Si en troba > 1 → TOO_MANY_ROWS.'},
+  {t:'Tens un cursor explícit obert. Fas FETCH i %NOTFOUND retorna TRUE. Quantes files nous ha llegit aquest FETCH?', opts:['Una fila','Cap fila (no hi ha més)','Totes les pendents','Depèn de %ROWCOUNT'], ans:1,
+   exp:'%NOTFOUND = TRUE vol dir que l\'últim FETCH no ha recuperat cap nova fila: el cursor ha arribat al final del conjunt de resultats.'},
+  {t:'Quin és l\'ordre correcte del cicle de vida d\'un cursor explícit?', opts:['DECLARE → OPEN → FETCH → CLOSE','OPEN → DECLARE → FETCH → CLOSE','DECLARE → FETCH → OPEN → CLOSE','OPEN → FETCH → CLOSE (sense DECLARE)'], ans:0,
+   exp:'DECLARE (secció DECLARE del bloc) → OPEN (executar la query) → FETCH repetit fins %NOTFOUND → CLOSE (alliberar recursos).'},
+  {t:'Executes RAISE_APPLICATION_ERROR(-20005, \'Error de negoci\'). Quin codi d\'error rep el client?', opts:['ORA-20005','ORA-06512','ORA-00001','SQLCODE = 0'], ans:0,
+   exp:'RAISE_APPLICATION_ERROR llança un error amb el codi que li passes (ha d\'estar entre -20000 i -20999). El client veu ORA-20005 amb el missatge indicat.'}
+];
+
+/* ── Exercici 3 ── */
+const E3=[
+  {t:'Vols un codi PL/SQL reutilitzable que faci un càlcul i retorni el resultat. Quin tipus de subprograma tries?', opts:['Procediment (PROCEDURE)','Funció (FUNCTION)','Trigger (TRIGGER)','Paquet (PACKAGE)'], ans:1,
+   exp:'Una FUNCTION retorna un valor i es pot cridar dins d\'expressions SQL o PL/SQL. Ideal per a càlculs reutilitzables.'},
+  {t:'Vols que cada INSERT sobre la taula ORDERS actualitzi automàticament el stock de la taula PRODUCTS. Quin objecte PL/SQL uses?', opts:['Funció','Procediment','Trigger AFTER INSERT','Paquet'], ans:2,
+   exp:'Un TRIGGER s\'executa automàticament com a resposta a un event (INSERT en aquest cas). AFTER INSERT permet llegir els valors nous amb :NEW.'},
+  {t:'Tens 10 procediments i 5 funcions relacionades amb la gestió de factures. Com les organitzes millor?', opts:['Com a objectes independents a la BD','En un PACKAGE de facturació','En un bloc anònim gran','Com a triggers de la taula factures'], ans:1,
+   exp:'Un PACKAGE agrupa subprogrames relacionats, millora el rendiment (es carrega sencer a memòria) i permet elements privats no accessibles des de fora.'},
+  {t:'Vols permetre INSERTs sobre una vista que uneix employees i departments (que normalment no és actualitzable). Quin trigger uses?', opts:['BEFORE UPDATE','AFTER INSERT FOR EACH ROW','INSTEAD OF INSERT','BEFORE INSERT ON cada taula'], ans:2,
+   exp:'INSTEAD OF substititueix l\'operació DML sobre la vista per codi PL/SQL que tu controles, distribuint els canvis a les taules base.'}
+];
+
+/* ── Exercici 4 ── */
+const E4=[
+  {ctx:'Escriu un bloc anònim que recorri tots els empleats del departament 60 amb un cursor explícit i mostri el nom i salari de cadascun. Calcula i mostra la suma total de salaris.',
+   code:`DECLARE
+  CURSOR c_it IS
+    SELECT last_name, salary
+    FROM   employees
+    WHERE  department_id = 60
+    ORDER BY salary DESC;
+
+  v_total NUMBER := 0;
+BEGIN
+  FOR emp IN c_it LOOP
+    DBMS_OUTPUT.PUT_LINE(emp.last_name || ' — ' || emp.salary);
+    v_total := v_total + emp.salary;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Suma total: ' || v_total);
+END;
+/`,
+   note:'Criteri 5.9 — Cursor FOR LOOP: gestiona OPEN/FETCH/CLOSE automàticament. La variable emp és implícitament de tipus c_it%ROWTYPE. La suma s\'acumula fora del LOOP.'},
+  {ctx:'Crea una funció RANG_SALARIAL que, donat un EMPLOYEE_ID, retorni el text "Baix", "Mig" o "Alt" en funció del salari (< 5000 = Baix, 5000–10000 = Mig, > 10000 = Alt). Si l\'empleat no existeix, retorna NULL.',
+   code:`CREATE OR REPLACE FUNCTION rang_salarial(
+  p_emp_id IN employees.employee_id%TYPE
+) RETURN VARCHAR2 IS
+  v_sal  employees.salary%TYPE;
+BEGIN
+  SELECT salary INTO v_sal
+  FROM   employees
+  WHERE  employee_id = p_emp_id;
+
+  RETURN CASE
+           WHEN v_sal < 5000  THEN 'Baix'
+           WHEN v_sal <= 10000 THEN 'Mig'
+           ELSE                     'Alt'
+         END;
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN RETURN NULL;
+END rang_salarial;
+/
+
+-- Verificació
+SELECT last_name, salary, rang_salarial(employee_id) rang
+FROM   employees WHERE department_id = 90;`,
+   note:'Criteri 5.6, 5.10 — Funció amb RETURN i gestió d\'excepcions. Es pot cridar directament en un SELECT SQL. CASE expression dins RETURN és una pràctica elegant.'},
+  {ctx:'Crea un trigger AFTER INSERT OR UPDATE OR DELETE sobre la taula DEPARTMENTS que registri a la taula LOG_DEPTS (dept_id, operacio, usuari, data_op) cada canvi. Usa INSERTING, UPDATING, DELETING per distingir l\'operació.',
+   code:`CREATE TABLE log_depts (
+  log_id     NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  dept_id    NUMBER,
+  operacio   VARCHAR2(10),
+  usuari     VARCHAR2(50),
+  data_op    DATE DEFAULT SYSDATE
+);
+/
+
+CREATE OR REPLACE TRIGGER trg_log_depts
+AFTER INSERT OR UPDATE OR DELETE ON departments
+FOR EACH ROW
+DECLARE
+  v_op VARCHAR2(10);
+BEGIN
+  IF    INSERTING THEN v_op := 'INSERT';
+  ELSIF UPDATING  THEN v_op := 'UPDATE';
+  ELSE                 v_op := 'DELETE';
+  END IF;
+
+  INSERT INTO log_depts (dept_id, operacio, usuari)
+  VALUES (
+    CASE WHEN DELETING THEN :OLD.department_id
+         ELSE               :NEW.department_id
+    END,
+    v_op, USER
+  );
+END trg_log_depts;
+/`,
+   note:'Criteri 5.8 — Trigger amb predicats condicionals INSERTING/UPDATING/DELETING. :OLD s\'usa per DELETE (el valor nou no existeix), :NEW per INSERT/UPDATE. USER retorna l\'usuari de la sessió actual.'},
+  {ctx:'Crea un procediment INFORME_DEPT que, donat un DEPARTMENT_ID, mostri per pantalla el nom del departament i la llista d\'empleats (nom i salari). Tracta l\'excepció si el departament no existeix.',
+   code:`CREATE OR REPLACE PROCEDURE informe_dept(
+  p_dept_id IN departments.department_id%TYPE
+) IS
+  v_dept_nom  departments.department_name%TYPE;
+  v_count     NUMBER := 0;
+BEGIN
+  -- Capçalera: nom del departament
+  SELECT department_name INTO v_dept_nom
+  FROM   departments
+  WHERE  department_id = p_dept_id;
+
+  DBMS_OUTPUT.PUT_LINE('=== ' || v_dept_nom || ' ===');
+
+  -- Llistat d'empleats
+  FOR emp IN (SELECT last_name, salary FROM employees
+              WHERE  department_id = p_dept_id
+              ORDER BY salary DESC) LOOP
+    DBMS_OUTPUT.PUT_LINE('  ' || emp.last_name || ' — ' || emp.salary);
+    v_count := v_count + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Total empleats: ' || v_count);
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    RAISE_APPLICATION_ERROR(-20030,
+      'El departament ' || p_dept_id || ' no existeix.');
+END informe_dept;
+/
+
+-- Execució
+BEGIN
+  informe_dept(90);
+  informe_dept(999);  -- llançarà error -20030
+END;
+/`,
+   note:'Criteri 5.6, 5.9, 5.10 — Combina: procediment, cursor FOR implícit, gestió d\'excepcions i RAISE_APPLICATION_ERROR per errors de negoci. El comptador permet saber si el departament és buit.'}
+];
+
+const QUIZ=[E2[3]];
+const WRITE=[];
+
+(function(){
+  const c=document.getElementById('quiz-cont');
+  if(c) QUIZ.forEach((d,i)=>{
+    const opts=d.opts.map((o,j)=>`<button class="qi-btn" onclick="checkQ(this,${i},${j})">${o.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</button>`).join('');
+    const div=document.createElement('div'); div.className='qi';
+    div.innerHTML=`<div class="qi-text">${i+1}. ${d.t}</div><div class="qi-opts">${opts}</div><div class="qi-fb" id="qf${i}"></div>`;
+    c.appendChild(div);
+  });
+  const w=document.getElementById('write-cont');
+  if(w) WRITE.forEach((d,i)=>{
+    const div=document.createElement('div'); div.className='ri';
+    div.innerHTML=`<div class="ri-q"><div class="ri-q-text"><strong>${i+1}.</strong> ${d.ctx}</div><button class="ri-btn" onclick="reveal(this,'wa${i}')">▶ Veure solució PL/SQL</button></div><div class="ri-ans" id="wa${i}"><div class="ri-ans-label">Solució</div><pre class="sql-out">${colorPL(d.code)}</pre><div class="ri-note">${d.note}</div></div>`;
+    w.appendChild(div);
+  });
+})();
+function checkQ(btn,i,choice){
+  const d=QUIZ[i],fb=document.getElementById('qf'+i);
+  const btns=btn.closest('.qi-opts').querySelectorAll('.qi-btn'); btns.forEach(b=>b.disabled=true);
+  if(choice===d.ans){btn.classList.add('ok');fb.className='qi-fb ok';fb.textContent='✓ Correcte! '+d.exp;}
+  else{btn.classList.add('fail');btns[d.ans].classList.add('ok');fb.className='qi-fb fail';fb.textContent='✗ Incorrecte. '+d.exp;}
+}
+function reveal(btn,id){document.getElementById(id).classList.add('show');btn.style.display='none';}
+</script>
+</body>
+</html>
